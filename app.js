@@ -13,7 +13,7 @@ const CONFIG = {
 
   // Web3Forms access key (free plan). Paste your key between the quotes.
   // Leads are emailed to the inbox you used when you created the key.
-  web3formsAccessKey: '',
+  web3formsAccessKey: '6461608e-9a6c-440d-bbb9-800e0dd9dcb5',
 
   // For your reference: the inbox your Web3Forms key should be linked to.
   leadEmail: 'sierracurtain.sales@gmail.com',
