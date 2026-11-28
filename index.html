@@ -6,25 +6,32 @@
   <title>Sierra Home Studio | Curtains, Cabinets &amp; Air-cond in Putrajaya, Cyberjaya, Bangi &amp; Puchong</title>
   <meta name="description" content="Custom curtains, built-in cabinets and air-cond for new homes in Putrajaya, Cyberjaya, Bangi and Puchong. Free site visit and measurement. Get your quotation in about a minute.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1e2326" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fffbdb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#22261f" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Sierra Home Studio">
   <meta property="og:description" content="Curtains, cabinets and air-cond for new homes. Free site visit in Putrajaya, Cyberjaya, Bangi and Puchong.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
     <div class="container header-row">
-      <a href="#top" class="brand" aria-label="Sierra Home Studio, back to top">
-        <span class="brand-name">SIERRA HOME STUDIO</span>
-        <span class="brand-sub">Curtains · Cabinets · Air-cond</span>
-      </a>
+      <div class="brand">
+        <a href="#top" class="brand-logo" aria-label="Sierra Home Studio, home"><img src="images/logo.png" alt="Sierra Home Studio logo" width="156" height="200"></a>
+        <div class="brand-text">
+          <a href="#top" class="brand-name">SIERRA HOME STUDIO</a>
+          <nav class="brand-cats" aria-label="Our services">
+            <a href="#builder">Curtains</a>
+            <a href="#quote" data-pick="cabinet">Cabinets</a>
+            <a href="#quote" data-pick="aircond">Air-cond</a>
+          </nav>
+        </div>
+      </div>
       <nav class="nav" aria-label="Main">
         <a href="#services">Services</a>
         <a href="#builder">Curtain builder</a>
@@ -55,31 +62,9 @@
             <li><span data-icon="tick"></span>Putrajaya · Cyberjaya · Bangi · Puchong</li>
           </ul>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 420 460" class="window-art">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="var(--sky-a)"/>
-                <stop offset="1" stop-color="var(--sky-b)"/>
-              </linearGradient>
-            </defs>
-            <rect x="70" y="70" width="280" height="330" rx="6" fill="url(#sky)"/>
-            <path d="M70 290 Q150 250 210 272 T350 260 V400 H70Z" fill="var(--hill)" opacity=".55"/>
-            <path d="M70 330 Q170 300 260 322 T350 318 V400 H70Z" fill="var(--hill)"/>
-            <path d="M210 70 V400 M70 235 H350" stroke="var(--frame)" stroke-width="8"/>
-            <rect x="70" y="70" width="280" height="330" rx="6" fill="none" stroke="var(--frame)" stroke-width="10"/>
-            <rect x="54" y="398" width="312" height="16" rx="4" fill="var(--frame)"/>
-            <!-- rail -->
-            <rect x="26" y="40" width="368" height="8" rx="4" fill="var(--rail)"/>
-            <circle cx="26" cy="44" r="9" fill="var(--rail)"/><circle cx="394" cy="44" r="9" fill="var(--rail)"/>
-            <!-- left drape -->
-            <path class="drape drape-l" d="M34 48 H150 C142 120 160 200 138 280 C128 330 150 380 142 440 H34Z" fill="var(--drape)"/>
-            <path class="drape drape-l" d="M62 52 V436 M92 52 V438 M120 52 V300" stroke="var(--drape-fold)" stroke-width="5" stroke-linecap="round" fill="none"/>
-            <!-- right drape -->
-            <path class="drape drape-r" d="M386 48 H270 C278 120 260 200 282 280 C292 330 270 380 278 440 H386Z" fill="var(--drape)"/>
-            <path class="drape drape-r" d="M358 52 V436 M328 52 V438 M300 52 V300" stroke="var(--drape-fold)" stroke-width="5" stroke-linecap="round" fill="none"/>
-          </svg>
-        </div>
+        <figure class="hero-photo">
+          <img src="images/hero.jpg" width="900" height="900" alt="Living room with full-height blue curtains and white sheers, installed by Sierra Home Studio" fetchpriority="high">
+        </figure>
       </div>
     </section>
 
@@ -150,8 +135,14 @@
             </fieldset>
             <fieldset class="field">
               <legend class="label">Style</legend>
-              <div class="opts cols-2" id="b-style"></div>
-              <p class="b-hint" id="b-style-hint"></p>
+              <div class="b-style-grid">
+                <div class="opts cols-1" id="b-style"></div>
+                <p class="b-hint" id="b-style-hint"></p>
+                <figure class="b-style-photo">
+                  <img id="b-style-img" src="images/style-singapore.jpg" alt="" width="563" height="385">
+                  <figcaption id="b-style-cap"></figcaption>
+                </figure>
+              </div>
             </fieldset>
             <fieldset class="field">
               <legend class="label">Layer</legend>
@@ -167,11 +158,29 @@
               <div class="opts swatches" id="b-colour"></div>
             </fieldset>
             <fieldset class="field">
+              <legend class="label">Your room</legend>
+              <p class="help">See how the curtain looks with your walls and floor.</p>
+              <div class="b-room-grid">
+                <div>
+                  <p class="sub-label">Wall colour</p>
+                  <div class="opts swatches swatches-sm" id="b-wall"></div>
+                </div>
+                <div>
+                  <p class="sub-label">Floor</p>
+                  <div class="opts swatches swatches-sm" id="b-floor"></div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="field b-size-field">
               <legend class="label" id="b-size-label">Window size</legend>
-              <p class="help">Rough is fine. We measure exactly at the free site visit.</p>
+              <div class="b-unit" role="radiogroup" aria-label="Measurement unit">
+                <label><input type="radio" name="bUnit" value="cm" checked><span>cm</span></label>
+                <label><input type="radio" name="bUnit" value="ft"><span>ft</span></label>
+              </div>
+              <p class="help">Rough is fine. We measure exactly at the free site visit. Curtains are made full height: from about 1 ft below the ceiling to about 1 inch above the floor.</p>
               <div class="b-size">
-                <label><span class="sub-label">Width (cm)</span><input class="input" type="number" id="b-w" min="40" max="800" value="180" inputmode="numeric"></label>
-                <label><span class="sub-label">Height (cm)</span><input class="input" type="number" id="b-h" min="40" max="400" value="150" inputmode="numeric"></label>
+                <label><span class="sub-label">Width (<span class="b-unit-txt">cm</span>)</span><input class="input" type="number" id="b-w" min="40" max="800" value="180" inputmode="decimal"></label>
+                <label><span class="sub-label">Height (<span class="b-unit-txt">cm</span>)</span><input class="input" type="number" id="b-h" min="40" max="400" value="150" inputmode="decimal"></label>
               </div>
               <p class="muted" id="b-size-ft"></p>
               <div class="field-stepper b-qty">
@@ -357,7 +366,7 @@
 
   <a href="#" class="wa-float" data-wa aria-label="Chat with us on WhatsApp"><span data-icon="whatsapp"></span></a>
 
-  <script src="app.js?v=4"></script>
-  <script src="builder.js?v=2"></script>
+  <script src="app.js?v=5"></script>
+  <script src="builder.js?v=3"></script>
 </body>
 </html>

@@ -22,13 +22,13 @@ const BUILDER = {
 
   // Price per metre of width (SAMPLE NUMBERS)
   styles: [
-    { id: 'eyelet',    name: 'Eyelet',          ratePerMetre: 110,
+    { id: 'eyelet',    name: 'Eyelet',          ratePerMetre: 110, img: 'images/style-eyelet.jpg',
       hint: 'Metal rings slide along a pole. Soft, deep folds with a clean, modern look. Easy to open and close.' },
-    { id: 'singapore', name: 'Singapore Pleat', ratePerMetre: 130,
+    { id: 'singapore', name: 'Singapore Pleat', ratePerMetre: 130, img: 'images/style-singapore.jpg',
       hint: 'Double pinch pleat: two folds stitched together at the top. Neat and tailored, and easy to take down for washing.' },
-    { id: 'french',    name: 'French Pleat',    ratePerMetre: 150,
+    { id: 'french',    name: 'French Pleat',    ratePerMetre: 150, img: 'images/style-french.jpg',
       hint: 'Triple pinch pleat: three folds fanned at the top. Full, formal and elegant. Uses the most fabric.' },
-    { id: 'sfold',     name: 'S-Fold',          ratePerMetre: 160,
+    { id: 'sfold',     name: 'S-Fold',          ratePerMetre: 160, img: 'images/style-sfold.jpg',
       hint: 'Even, continuous S-shaped waves on a special track. Very modern and stacks neatly when open.' }
   ],
 
@@ -44,6 +44,27 @@ const BUILDER = {
       { id: 'blackout-sheer', name: 'Blackout + Sheer', multiplier: 1.9, hint: 'Sheer for the day, blackout in front for full darkness at night.' }
     ] }
   ],
+
+  // Room colours for the preview only (not part of the price)
+  walls: [
+    { name: 'White',      hex: '#f7f6f2' },
+    { name: 'Off-white',  hex: '#efe8da' },
+    { name: 'Light grey', hex: '#d8d9d6' },
+    { name: 'Warm beige', hex: '#e3d4bb' },
+    { name: 'Soft sage',  hex: '#d2dbc9' },
+    { name: 'Pale blue',  hex: '#d5e0e7' }
+  ],
+  floors: [
+    { name: 'White',     hex: '#eeece7', kind: 'tile' },
+    { name: 'Off-white', hex: '#e3dac8', kind: 'tile' },
+    { name: 'Wooden',    hex: '#cfae86', kind: 'wood' }
+  ],
+
+  // Full-height curtains: rail about 1 ft below the ceiling, hem about 1 inch above the floor
+  ceilingCm: 290,          // typical ceiling height used for the preview
+  railBelowCeilingCm: 30,  // 1 ft
+  hemAboveFloorCm: 2.5,    // 1 inch
+  windowTopCm: 210,        // usual height of the top of a window
 
   trackPerMetre: 35,          // curtain track or pole, per metre of width
   tallDropCm: 260,            // curtains taller than this cost more…
@@ -65,6 +86,7 @@ const BUILDER = {
     room: BUILDER.rooms[0], opening: firstOpening.id, style: 'singapore',
     layerType: 'dual', layer: 'blackout-sheer',
     colour: (CONFIG.colours[2] || CONFIG.colours[0]).name,
+    wall: 'Off-white', floor: 'Wooden', unit: 'cm',
     w: firstOpening.defaultW, h: firstOpening.defaultH, qty: 1, open: 35
   };
   const list = [];
@@ -74,6 +96,8 @@ const BUILDER = {
   const layerTypeOf = (id) => BUILDER.layerTypes.find(t => t.id === id);
   const layerOf = (typeId, id) => layerTypeOf(typeId).options.find(o => o.id === id);
   const colourOf = (name) => CONFIG.colours.find(c => c.name === name) || CONFIG.colours[0];
+  const wallOf = (name) => BUILDER.walls.find(c => c.name === name) || BUILDER.walls[0];
+  const floorOf = (name) => BUILDER.floors.find(c => c.name === name) || BUILDER.floors[0];
   const rm = (n) => 'RM' + Math.round(n).toLocaleString('en-MY');
 
   /* ---------- Options ---------- */
@@ -96,15 +120,39 @@ const BUILDER = {
   radios('b-style', 'bStyle', BUILDER.styles, state.style);
   radios('b-layer-type', 'bLayerType', BUILDER.layerTypes, state.layerType);
   renderLayerOptions();
-  el('b-colour').innerHTML = CONFIG.colours.map(c => {
-    const chk = isDarkColour(c.hex) ? '#ffffff' : '#222222';
-    return `<label class="opt swatch"><input type="radio" name="bColour" value="${esc(c.name)}"${c.name === state.colour ? ' checked' : ''}>` +
-           `<span><i style="--c:${esc(c.hex)};--chk:${chk}"></i>${esc(c.name)}</span></label>`;
-  }).join('');
+  function swatches(container, name, items, current) {
+    el(container).innerHTML = items.map(c => {
+      const chk = isDarkColour(c.hex) ? '#ffffff' : '#222222';
+      return `<label class="opt swatch"><input type="radio" name="${name}" value="${esc(c.name)}"${c.name === current ? ' checked' : ''}>` +
+             `<span><i style="--c:${esc(c.hex)};--chk:${chk}"></i>${esc(c.name)}</span></label>`;
+    }).join('');
+  }
+  swatches('b-colour', 'bColour', CONFIG.colours, state.colour);
+  swatches('b-wall', 'bWall', BUILDER.walls, state.wall);
+  swatches('b-floor', 'bFloor', BUILDER.floors, state.floor);
+  BUILDER.styles.forEach(st => { new Image().src = st.img; }); // preload style photos
   el('b-loc').innerHTML = '<option value="">Choose your area</option>' +
     CONFIG.locations.map(l => `<option>${esc(l)}</option>`).join('');
-  el('b-w').value = state.w;
-  el('b-h').value = state.h;
+
+  /* ---------- Units (state is always kept in cm) ---------- */
+  const CM_PER_FT = 30.48;
+  const LIMITS = { w: [40, 800], h: [40, 400] };
+  const ft1 = (cm) => (cm / CM_PER_FT).toFixed(1);
+  const shown = (cm) => state.unit === 'ft' ? ft1(cm) : String(cm);
+  const toCm = (v) => Math.round(state.unit === 'ft' ? v * CM_PER_FT : v);
+  function sizeText(d) {
+    return d.unit === 'ft' ? `${ft1(d.w)} × ${ft1(d.h)} ft (${d.w} × ${d.h} cm)` : `${d.w} × ${d.h} cm`;
+  }
+  function showSize() {
+    const ft = state.unit === 'ft';
+    [['b-w', 'w'], ['b-h', 'h']].forEach(([id, k]) => {
+      const inp = el(id), [lo, hi] = LIMITS[k];
+      inp.min = ft ? ft1(lo) : lo; inp.max = ft ? ft1(hi) : hi; inp.step = ft ? '0.1' : '1';
+      inp.value = shown(state[k]);
+    });
+    root.querySelectorAll('.b-unit-txt').forEach(n => { n.textContent = state.unit; });
+  }
+  showSize();
 
   /* ---------- Pricing ---------- */
   function priceOf(d) {
@@ -121,7 +169,7 @@ const BUILDER = {
     return `${layerTypeOf(d.layerType).name}: ${layerOf(d.layerType, d.layer).name}`;
   }
   function describe(d) {
-    const parts = [d.room, openingOf(d.opening).name, styleOf(d.style).name, layerText(d), d.colour, `${d.w} × ${d.h} cm`];
+    const parts = [d.room, openingOf(d.opening).name, styleOf(d.style).name, layerText(d), d.colour, sizeText(d)];
     if (d.qty > 1) parts.push(`× ${d.qty}`);
     return parts.join(' · ');
   }
@@ -151,7 +199,7 @@ const BUILDER = {
     const g = uid('fold'), v = uid('vs'), clip = uid('clip');
 
     // Top edge (S-fold and eyelet ripple a little), hem waves
-    const amp = style === 'sfold' && !sheer ? 4.5 : sheer ? 1.5 : 2.6;
+    const amp = style === 'sfold' && !sheer ? 2.4 : sheer ? 1 : 1.6;
     let topEdge = `M ${x} ${top}`;
     if ((style === 'sfold' || style === 'eyelet') && !sheer) {
       for (let i = 0; i < n; i++) {
@@ -225,26 +273,34 @@ const BUILDER = {
 
   function draw() {
     gid = 0;
-    const W = 400, H = 320, FLOOR = 276;
+    const W = 400, H = 320, FLOOR = 282;
     const hex = colourOf(state.colour).hex;
     const isDoor = state.opening === 'door';
     const style = state.style;
     const layer = state.layer;
     const closed = state.open / 100;
+    const wall = wallOf(state.wall).hex;
+    const floor = floorOf(state.floor);
 
-    // Fit the opening into the scene
-    const sc = isDoor ? Math.min(250 / state.w, 205 / state.h) : Math.min(250 / state.w, 150 / state.h);
+    // Real heights in cm, then one scale for the whole room
+    const topCm = isDoor ? state.h : Math.max(BUILDER.windowTopCm, state.h + 30);
+    const ceilCm = Math.max(BUILDER.ceilingCm, topCm + BUILDER.railBelowCeilingCm + 8);
+    const overCm = 20; // rail runs past the opening on each side
+    const sc = Math.min((FLOOR - 10) / ceilCm, (W - 40) / (state.w + overCm * 2));
+    const ceilY = FLOOR - ceilCm * sc;
     const ow = state.w * sc, oh = state.h * sc;
     const ox = (W - ow) / 2;
-    const oy = isDoor ? FLOOR - oh : 62 + (150 - oh) / 2;
+    const oy = FLOOR - topCm * sc;
     const ob = oy + oh;
 
-    const railY = oy - 16;
-    const railL = ox - 30, railR = ox + ow + 30;
+    // Full height: rail 1 ft below the ceiling, hem 1 inch above the floor
+    const railY = ceilY + BUILDER.railBelowCeilingCm * sc;
+    const over = Math.max(8, overCm * sc);
+    const railL = ox - over, railR = ox + ow + over;
     const top = railY + (style === 'eyelet' ? 0 : 3);
-    const bottom = isDoor ? FLOOR - 2 : Math.min(FLOOR - 4, ob + 30);
+    const bottom = FLOOR - Math.max(1.5, BUILDER.hemAboveFloorCm * sc);
     const half = (railR - railL) / 2;
-    const minPanel = Math.max(18, half * 0.2);
+    const minPanel = Math.max(14, half * 0.2);
     const panelW = minPanel + (half - minPanel) * closed;
 
     // How much daylight reaches the room
@@ -255,12 +311,14 @@ const BUILDER = {
     if (hasSheerBehind) light *= 0.8;
     light = Math.max(0.08, light);
 
+    const wood = floor.kind === 'wood';
     let s = `<defs>
-      <linearGradient id="b-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--b-wall-top)"/><stop offset="1" stop-color="var(--b-wall)"/></linearGradient>
+      <linearGradient id="b-g-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lighten(wall, .35)}"/><stop offset="1" stop-color="${darken(wall, .04)}"/></linearGradient>
+      <linearGradient id="b-ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${darken(wall, .06)}"/><stop offset="1" stop-color="${lighten(wall, .5)}"/></linearGradient>
       <radialGradient id="b-glow" cx="${(ox + ow / 2) / W}" cy="${(oy + oh / 2) / H}" r=".55">
         <stop offset="0" stop-color="#fff6df" stop-opacity="${0.55 * light}"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/>
       </radialGradient>
-      <linearGradient id="b-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--b-floor-top)"/><stop offset="1" stop-color="var(--b-floor)"/></linearGradient>
+      <linearGradient id="b-g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${darken(floor.hex, wood ? .1 : .07)}"/><stop offset="1" stop-color="${lighten(floor.hex, wood ? .08 : .25)}"/></linearGradient>
       <linearGradient id="b-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky-a)"/><stop offset="1" stop-color="var(--sky-b)"/></linearGradient>
       <radialGradient id="b-spill" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff3d6" stop-opacity="${0.5 * light}"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
       <pattern id="b-weave" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="4" fill="#fff" opacity=".05"/><rect y="2" width="3" height=".6" fill="#000" opacity=".035"/></pattern>
@@ -269,14 +327,30 @@ const BUILDER = {
       <filter id="b-blur1"><feGaussianBlur stdDeviation="1.2"/></filter>
     </defs>`;
 
-    // Room
-    s += `<rect width="${W}" height="${FLOOR}" fill="url(#b-wall)"/>
-      <rect width="${W}" height="${FLOOR}" fill="url(#b-glow)"/>
-      <rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="url(#b-floor)"/>`;
-    for (let i = -6; i <= 6; i++) {
-      s += `<path d="M ${W / 2 + i * 22} ${FLOOR} L ${W / 2 + i * 60} ${H}" stroke="#000" stroke-opacity=".06" stroke-width="1"/>`;
+    // Ceiling, wall, cornice
+    s += `<rect width="${W}" height="${ceilY}" fill="url(#b-ceil)"/>
+      <rect y="${ceilY}" width="${W}" height="${FLOOR - ceilY}" fill="url(#b-g-wall)"/>
+      <rect y="${ceilY}" width="${W}" height="${FLOOR - ceilY}" fill="url(#b-glow)"/>
+      <rect y="${ceilY}" width="${W}" height="3" fill="${lighten(wall, .6)}"/>
+      <rect y="${ceilY + 3}" width="${W}" height="1" fill="${darken(wall, .14)}" opacity=".7"/>`;
+
+    // Floor: wooden boards or tiles
+    s += `<rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="url(#b-g-floor)"/>`;
+    const lineCol = darken(floor.hex, wood ? .35 : .25);
+    for (let i = -8; i <= 8; i++) {
+      s += `<path d="M ${W / 2 + i * (wood ? 18 : 34)} ${FLOOR} L ${W / 2 + i * (wood ? 52 : 98)} ${H}" stroke="${lineCol}" stroke-opacity="${wood ? .22 : .28}" stroke-width="${wood ? .8 : .7}"/>`;
     }
-    s += `<rect y="${FLOOR - 5}" width="${W}" height="6" fill="var(--b-skirting)"/>
+    if (wood) {
+      for (let i = 0; i < 26; i++) {
+        const y = FLOOR + ((i * 7) % (H - FLOOR - 3)) + 2, x = (i * 53) % W;
+        s += `<path d="M ${x} ${y} h ${10 + (i % 3) * 6}" stroke="${lineCol}" stroke-opacity=".12" stroke-width=".6"/>`;
+      }
+    } else {
+      [0.16, 0.42, 0.8].forEach(f => { s += `<path d="M 0 ${FLOOR + (H - FLOOR) * f} H ${W}" stroke="${lineCol}" stroke-opacity=".28" stroke-width=".7"/>`; });
+      s += `<rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="#fff" opacity=".12"/>`;
+    }
+    s += `<rect y="${FLOOR - 6}" width="${W}" height="7" fill="${lighten(wall, .7)}"/>
+      <rect y="${FLOOR}" width="${W}" height="1" fill="#000" opacity=".1"/>
       <ellipse cx="${W / 2}" cy="${FLOOR + 2}" rx="${ow * 0.75}" ry="${(H - FLOOR) * 1.1}" fill="url(#b-spill)"/>`;
 
     // Opening (outside view, frame, glass)
@@ -349,9 +423,15 @@ const BUILDER = {
     const o = openingOf(state.opening).name;
     el('b-size-label').textContent = `${o} size`;
     el('b-qty-lbl').textContent = state.opening === 'door' ? 'Sliding doors of this size' : 'Windows of this size';
-    const ft = (cm) => (cm / 30.48).toFixed(1);
-    el('b-size-ft').textContent = `About ${ft(state.w)} ft wide × ${ft(state.h)} ft high`;
-    el('b-style-hint').textContent = styleOf(state.style).hint;
+    el('b-size-ft').textContent = state.unit === 'ft'
+      ? `About ${state.w} cm wide × ${state.h} cm high`
+      : `About ${ft1(state.w)} ft wide × ${ft1(state.h)} ft high`;
+    const st = styleOf(state.style);
+    el('b-style-hint').textContent = st.hint;
+    const img = el('b-style-img');
+    if (!img.src.endsWith(st.img)) img.src = st.img;
+    img.alt = `${st.name} curtain example`;
+    el('b-style-cap').textContent = st.name;
     el('b-layer-hint').textContent = layerOf(state.layerType, state.layer).hint;
     draw(); renderPrice();
   }
@@ -371,7 +451,7 @@ const BUILDER = {
       // Swap to typical sizes unless the customer already typed their own
       if (state.w === prev.defaultW && state.h === prev.defaultH) {
         state.w = next.defaultW; state.h = next.defaultH;
-        el('b-w').value = state.w; el('b-h').value = state.h;
+        showSize();
       }
       state.opening = t.value;
     }
@@ -379,16 +459,24 @@ const BUILDER = {
     if (t.name === 'bLayerType') { state.layerType = t.value; renderLayerOptions(); }
     if (t.name === 'bLayer') state.layer = t.value;
     if (t.name === 'bColour') state.colour = t.value;
-    if (t.id === 'b-w') { state.w = clampNum(t, 40, 800, 180); t.value = state.w; }
-    if (t.id === 'b-h') { state.h = clampNum(t, 40, 400, 150); t.value = state.h; }
+    if (t.name === 'bWall') state.wall = t.value;
+    if (t.name === 'bFloor') state.floor = t.value;
+    if (t.name === 'bUnit') { state.unit = t.value; showSize(); }
+    if (t.id === 'b-w' || t.id === 'b-h') {
+      const k = t.id === 'b-w' ? 'w' : 'h', [lo, hi] = LIMITS[k];
+      const v = parseFloat(t.value);
+      state[k] = isNaN(v) ? state[k] : Math.min(hi, Math.max(lo, toCm(v)));
+      t.value = shown(state[k]);
+    }
     if (t.id === 'b-qty') { state.qty = clampNum(t, 1, 20, 1); t.value = state.qty; }
     update();
   });
   el('b-form').addEventListener('input', (e) => {
     const t = e.target;
-    const v = parseInt(t.value, 10);
-    if (t.id === 'b-w' && v >= 40 && v <= 800) { state.w = v; update(); }
-    if (t.id === 'b-h' && v >= 40 && v <= 400) { state.h = v; update(); }
+    if (t.id !== 'b-w' && t.id !== 'b-h') return;
+    const k = t.id === 'b-w' ? 'w' : 'h', [lo, hi] = LIMITS[k];
+    const cm = toCm(parseFloat(t.value));
+    if (cm >= lo && cm <= hi) { state[k] = cm; update(); }
   });
   el('b-form').addEventListener('click', (e) => {
     const b = e.target.closest('[data-bstep]');

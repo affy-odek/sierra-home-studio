@@ -631,14 +631,6 @@ function wireSite() {
   document.querySelectorAll('[data-phone]').forEach(el => { el.textContent = pretty; });
   document.querySelectorAll('[data-email]').forEach(a => { a.textContent = CONFIG.leadEmail; a.href = 'mailto:' + CONFIG.leadEmail; });
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
-
-  // Hero curtains: start drawn, then open
-  const art = $('.hero-art');
-  if (art && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    art.classList.add('closed');
-    void art.offsetWidth; // apply the closed state before animating open
-    setTimeout(() => art.classList.remove('closed'), 300);
-  }
 }
 
 fillIcons();
@@ -647,7 +639,7 @@ if (ROUTE_KEY) {
   renderService(ROUTE_KEY);
   ['welcome', 'thanks'].forEach(v => { $('#view-' + v).hidden = true; });
   $('#view-service').hidden = false;
-  const jump = () => window.scrollTo({ top: $('#quote').getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' });
+  const jump = () => window.scrollTo({ top: $('#quote').getBoundingClientRect().top + window.scrollY - 96, behavior: 'instant' });
   if (document.readyState === 'complete') jump();
   else window.addEventListener('load', () => setTimeout(jump, 50));
 }
