@@ -3,76 +3,352 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sierra Home Studio | Curtains, Cabinets &amp; Air-cond</title>
-  <meta name="description" content="Curtains, cabinets and air-cond for new homes in Putrajaya, Cyberjaya, Bangi and Puchong. Tell us what you need and get a quotation.">
+  <title>Sierra Home Studio | Curtains, Cabinets &amp; Air-cond in Putrajaya, Cyberjaya, Bangi &amp; Puchong</title>
+  <meta name="description" content="Custom curtains, built-in cabinets and air-cond for new homes in Putrajaya, Cyberjaya, Bangi and Puchong. Free site visit and measurement. Get your quotation in about a minute.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1e2326" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Sierra Home Studio">
+  <meta property="og:description" content="Curtains, cabinets and air-cond for new homes. Free site visit in Putrajaya, Cyberjaya, Bangi and Puchong.">
+  <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header">
-    <a href="#/" class="brand" aria-label="Sierra Home Studio, home">
-      <span class="brand-name">SIERRA HOME STUDIO</span>
-      <span class="brand-sub">Curtains · Cabinets · Air-cond</span>
-    </a>
+  <header class="site-header" id="top">
+    <div class="container header-row">
+      <a href="#top" class="brand" aria-label="Sierra Home Studio, back to top">
+        <span class="brand-name">SIERRA HOME STUDIO</span>
+        <span class="brand-sub">Curtains · Cabinets · Air-cond</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#services">Services</a>
+        <a href="#builder">Curtain builder</a>
+        <a href="#how">How it works</a>
+        <a href="#areas">Areas</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="#quote" class="btn btn-primary btn-sm header-cta">Get a quote</a>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
 
-    <!-- WELCOME PAGE -->
-    <section id="view-welcome" class="view">
-      <div class="wrap">
-        <h1 class="title" tabindex="-1">Welcome to Sierra Home Studio.</h1>
-        <p class="lead">What would you like to improve in your home?</p>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">For new homeowners</p>
+          <h1 class="hero-title">Your new home, finished properly.</h1>
+          <p class="hero-lead">Curtains, built-in cabinets and air-cond, measured, made and installed by one team. Tell us about your home and we'll come to measure for free.</p>
+          <div class="hero-actions">
+            <a href="#quote" class="btn btn-primary">Get my quotation</a>
+            <a href="#" class="btn btn-ghost" data-wa><span data-icon="whatsapp"></span>WhatsApp us</a>
+          </div>
+          <ul class="hero-points">
+            <li><span data-icon="tick"></span>Free site visit &amp; measurement</li>
+            <li><span data-icon="tick"></span>One team for the whole house</li>
+            <li><span data-icon="tick"></span>Putrajaya · Cyberjaya · Bangi · Puchong</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 420 460" class="window-art">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--sky-a)"/>
+                <stop offset="1" stop-color="var(--sky-b)"/>
+              </linearGradient>
+            </defs>
+            <rect x="70" y="70" width="280" height="330" rx="6" fill="url(#sky)"/>
+            <path d="M70 290 Q150 250 210 272 T350 260 V400 H70Z" fill="var(--hill)" opacity=".55"/>
+            <path d="M70 330 Q170 300 260 322 T350 318 V400 H70Z" fill="var(--hill)"/>
+            <path d="M210 70 V400 M70 235 H350" stroke="var(--frame)" stroke-width="8"/>
+            <rect x="70" y="70" width="280" height="330" rx="6" fill="none" stroke="var(--frame)" stroke-width="10"/>
+            <rect x="54" y="398" width="312" height="16" rx="4" fill="var(--frame)"/>
+            <!-- rail -->
+            <rect x="26" y="40" width="368" height="8" rx="4" fill="var(--rail)"/>
+            <circle cx="26" cy="44" r="9" fill="var(--rail)"/><circle cx="394" cy="44" r="9" fill="var(--rail)"/>
+            <!-- left drape -->
+            <path class="drape drape-l" d="M34 48 H150 C142 120 160 200 138 280 C128 330 150 380 142 440 H34Z" fill="var(--drape)"/>
+            <path class="drape drape-l" d="M62 52 V436 M92 52 V438 M120 52 V300" stroke="var(--drape-fold)" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <!-- right drape -->
+            <path class="drape drape-r" d="M386 48 H270 C278 120 260 200 282 280 C292 330 270 380 278 440 H386Z" fill="var(--drape)"/>
+            <path class="drape drape-r" d="M358 52 V436 M328 52 V438 M300 52 V300" stroke="var(--drape-fold)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </section>
 
-        <div class="name-box">
-          <label class="label" for="visitor-name">How may we address you?</label>
-          <input class="input" id="visitor-name" type="text" placeholder="Your name here" autocomplete="given-name" maxlength="60">
+    <!-- SERVICES -->
+    <section class="section" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <p class="eyebrow">What we do</p>
+        <h2 class="section-title" id="services-title">Everything your empty house needs</h2>
+        <div class="services">
+          <article class="service">
+            <span class="service-icon" data-icon="curtain"></span>
+            <h3>Curtains</h3>
+            <p>Day and night curtains, blackout, sheers and blinds, sewn to your exact window sizes and matched to your wall or sofa colour.</p>
+            <a class="text-link" href="#builder">Design my curtains ›</a>
+          </article>
+          <article class="service">
+            <span class="service-icon" data-icon="cabinet"></span>
+            <h3>Cabinets</h3>
+            <p>Kitchen cabinets, wardrobes, display and shoe cabinets, designed around your space, storage needs and budget.</p>
+            <a class="text-link" href="#quote" data-pick="cabinet">Plan my cabinets ›</a>
+          </article>
+          <article class="service">
+            <span class="service-icon" data-icon="aircon"></span>
+            <h3>Air-cond</h3>
+            <p>New installation and servicing. Tell us how many rooms you want cooled and we'll recommend the right units.</p>
+            <a class="text-link" href="#quote" data-pick="aircond">Plan my air-cond ›</a>
+          </article>
+          <article class="service service-wide">
+            <span class="service-icon" data-icon="house"></span>
+            <div>
+              <h3>Whole House Package</h3>
+              <p>Curtains, cabinets and air-cond planned together: one site visit, one quotation, one installation schedule that fits your move-in date.</p>
+            </div>
+            <a class="btn btn-light" href="#quote" data-pick="wholeHouse">Plan my whole house</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURTAIN BUILDER (filled in by builder.js) -->
+    <section class="section section-builder" id="builder" aria-labelledby="builder-title">
+      <div class="container">
+        <p class="eyebrow">Curtain builder</p>
+        <h2 class="section-title" id="builder-title">Design your curtains in a minute</h2>
+        <p class="lead">Choose a style, fabric and colour, enter your window size and see how it looks. Add every window in your home, then send the design to us.</p>
+
+        <div class="builder">
+          <div class="b-preview">
+            <div class="b-stage">
+              <svg id="b-svg" viewBox="0 0 400 320" role="img" aria-label="Preview of your curtain design"></svg>
+            </div>
+            <div class="b-slider">
+              <label for="b-open" class="sub-label">Open</label>
+              <input type="range" id="b-open" min="0" max="100" value="35" aria-label="How far the curtains are drawn">
+              <span class="sub-label">Closed</span>
+            </div>
+            <div class="b-price" id="b-price" aria-live="polite"></div>
+          </div>
+
+          <form class="b-controls" id="b-form" novalidate>
+            <fieldset class="field">
+              <legend class="label">Room</legend>
+              <div class="opts cols-3" id="b-room"></div>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="label">Style</legend>
+              <div class="opts cols-2" id="b-style"></div>
+            </fieldset>
+            <fieldset class="field" id="b-layer-field">
+              <legend class="label">Layer</legend>
+              <p class="help">Day curtains are sheer and let light in. Night curtains block light for privacy and sleep.</p>
+              <div class="opts cols-3" id="b-layer"></div>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="label">Colour</legend>
+              <div class="opts swatches" id="b-colour"></div>
+            </fieldset>
+            <fieldset class="field">
+              <legend class="label">Window size</legend>
+              <p class="help">Rough is fine. We measure exactly at the free site visit.</p>
+              <div class="b-size">
+                <label><span class="sub-label">Width (cm)</span><input class="input" type="number" id="b-w" min="40" max="800" value="180" inputmode="numeric"></label>
+                <label><span class="sub-label">Height (cm)</span><input class="input" type="number" id="b-h" min="40" max="400" value="240" inputmode="numeric"></label>
+              </div>
+              <p class="muted" id="b-size-ft"></p>
+              <div class="field-stepper b-qty">
+                <span class="label" id="b-qty-lbl">Windows of this size</span>
+                <div class="stepper" role="group" aria-labelledby="b-qty-lbl">
+                  <button type="button" data-bstep="-1" aria-label="Fewer">−</button>
+                  <input type="number" id="b-qty" value="1" min="1" max="20" inputmode="numeric" aria-labelledby="b-qty-lbl">
+                  <button type="button" data-bstep="1" aria-label="More">+</button>
+                </div>
+              </div>
+            </fieldset>
+            <button type="button" class="btn btn-ghost b-add" id="b-add">+ Add this window to my list</button>
+          </form>
         </div>
 
-        <nav class="cards" aria-label="Choose a service">
-          <a class="card" href="#/curtain"><span class="card-icon" data-icon="curtain"></span><span class="card-name">Curtain</span></a>
-          <a class="card" href="#/cabinet"><span class="card-icon" data-icon="cabinet"></span><span class="card-name">Cabinet</span></a>
-          <a class="card" href="#/air-cond"><span class="card-icon" data-icon="aircon"></span><span class="card-name">Air-cond</span></a>
-          <a class="card card-wide" href="#/whole-house">
-            <span class="card-icon" data-icon="house"></span>
-            <span class="card-text">
-              <span class="card-name">Whole House Package</span>
-              <span class="card-desc">Curtains, cabinets and air-cond, planned together.</span>
-            </span>
-            <span class="card-arrow" aria-hidden="true">›</span>
-          </a>
-        </nav>
+        <div class="b-list-wrap">
+          <h3 class="b-list-title">My windows <span id="b-count"></span></h3>
+          <ol class="b-list" id="b-list"></ol>
+          <p class="muted" id="b-empty">No windows added yet. Your current design is sent if the list is empty.</p>
+          <div class="b-total" id="b-total"></div>
 
-        <p class="trust">Takes about a minute · Serving Putrajaya, Cyberjaya, Bangi &amp; Puchong</p>
+          <form class="b-send" id="b-send" novalidate>
+            <div class="b-send-grid">
+              <label><span class="sub-label">Your name</span><input class="input" id="b-name" type="text" autocomplete="given-name" maxlength="60" placeholder="Your name"></label>
+              <label><span class="sub-label">Phone number</span><input class="input" id="b-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 012-345 6789"></label>
+              <label><span class="sub-label">Area</span><select class="input" id="b-loc"></select></label>
+            </div>
+            <p class="err" id="b-err" role="alert"></p>
+            <button type="submit" class="btn btn-primary">Send my design &amp; book a free measurement</button>
+            <p class="privacy">Your details are only used to prepare your quotation.</p>
+          </form>
+        </div>
       </div>
     </section>
 
-    <!-- SERVICE PAGE (filled in by app.js) -->
-    <section id="view-service" class="view" hidden></section>
-
-    <!-- THANK-YOU PAGE -->
-    <section id="view-thanks" class="view" hidden>
-      <div class="wrap thanks">
-        <span class="tick" data-icon="check"></span>
-        <h1 class="title" id="thanks-title" tabindex="-1">Thank you for your interest.</h1>
-        <p class="lead">Our representative will contact you shortly.</p>
-        <a id="wa-btn" class="btn btn-wa" href="#"><span data-icon="whatsapp"></span>Continue on WhatsApp</a>
-        <p class="muted" id="redirect-note">Opening WhatsApp in a moment…</p>
-        <a class="text-link" href="#/">Back to home</a>
+    <!-- HOW IT WORKS -->
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <p class="eyebrow">How it works</p>
+        <h2 class="section-title" id="how-title">From empty walls to move-in ready in four steps</h2>
+        <ol class="steps">
+          <li><span class="step-num">1</span><h3>Tell us about your home</h3><p>Answer a few quick questions online. It takes about a minute.</p></li>
+          <li><span class="step-num">2</span><h3>Free site visit</h3><p>Pick a date that suits you. We measure every window and wall and bring samples.</p></li>
+          <li><span class="step-num">3</span><h3>Clear quotation</h3><p>You get an itemised quotation based on your real measurements and budget.</p></li>
+          <li><span class="step-num">4</span><h3>Install, on your timeline</h3><p>We schedule the work around your move-in date, so the house is ready when you are.</p></li>
+        </ol>
       </div>
     </section>
 
+    <!-- WHY US -->
+    <section class="section" aria-labelledby="why-title">
+      <div class="container why-grid">
+        <div>
+          <p class="eyebrow">Why Sierra</p>
+          <h2 class="section-title" id="why-title">One team, one plan, no chasing three contractors</h2>
+          <p class="lead">Moving into a new home is busy enough. We handle the soft furnishings, the carpentry and the cooling together, so the colours match, the measurements line up and you only need one WhatsApp contact.</p>
+        </div>
+        <ul class="why-list">
+          <li><span data-icon="ruler"></span><div><h3>Measured on site</h3><p>No guessing from photos. Every quotation starts with real measurements.</p></div></li>
+          <li><span data-icon="palette"></span><div><h3>Matched to your theme</h3><p>Tell us your theme colours and we'll suggest fabrics and finishes that go together.</p></div></li>
+          <li><span data-icon="calendar"></span><div><h3>Built around your move-in</h3><p>Already moved in or still months away, we plan the work to your date.</p></div></li>
+          <li><span data-icon="chat"></span><div><h3>Easy to reach</h3><p>Questions, changes or updates, just WhatsApp us.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- QUOTE -->
+    <section class="section section-quote" id="quote" aria-labelledby="quote-title">
+      <div class="container quote-container">
+        <div id="view-welcome">
+          <p class="eyebrow">Get a quotation</p>
+          <h2 class="section-title" id="quote-title" tabindex="-1">What would you like to improve in your home?</h2>
+          <p class="lead">Takes about a minute. You can also book your free site visit at the end.</p>
+
+          <div class="name-box">
+            <label class="label" for="visitor-name">How may we address you?</label>
+            <input class="input" id="visitor-name" type="text" placeholder="Your name here" autocomplete="given-name" maxlength="60">
+          </div>
+
+          <div class="cards" role="group" aria-label="Choose a service">
+            <button type="button" class="card" data-pick="curtain"><span class="card-icon" data-icon="curtain"></span><span class="card-name">Curtain</span></button>
+            <button type="button" class="card" data-pick="cabinet"><span class="card-icon" data-icon="cabinet"></span><span class="card-name">Cabinet</span></button>
+            <button type="button" class="card" data-pick="aircond"><span class="card-icon" data-icon="aircon"></span><span class="card-name">Air-cond</span></button>
+            <button type="button" class="card card-wide" data-pick="wholeHouse">
+              <span class="card-icon" data-icon="house"></span>
+              <span class="card-text">
+                <span class="card-name">Whole House Package</span>
+                <span class="card-desc">Curtains, cabinets and air-cond, planned together.</span>
+              </span>
+              <span class="card-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Service form (filled in by app.js) -->
+        <div id="view-service" hidden></div>
+
+        <!-- Thank-you -->
+        <div id="view-thanks" class="thanks" hidden>
+          <span class="tick" data-icon="check"></span>
+          <h2 class="section-title" id="thanks-title" tabindex="-1">Thank you for your interest.</h2>
+          <p class="lead" id="thanks-lead">Our representative will contact you shortly.</p>
+          <a id="wa-btn" class="btn btn-wa" href="#"><span data-icon="whatsapp"></span>Continue on WhatsApp</a>
+          <p class="muted" id="redirect-note">Opening WhatsApp in a moment…</p>
+          <button type="button" class="text-link" data-restart>Start another request</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREAS -->
+    <section class="section section-alt" id="areas" aria-labelledby="areas-title">
+      <div class="container areas-grid">
+        <div>
+          <p class="eyebrow">Where we work</p>
+          <h2 class="section-title" id="areas-title">Serving new homes around Putrajaya</h2>
+          <p class="lead">Free site visits in the areas below. Outside these areas? Ask us anyway: choose "Other" in the form and tell us where you are.</p>
+        </div>
+        <ul class="areas">
+          <li>Putrajaya</li><li>Cyberjaya</li><li>Bangi</li><li>Puchong</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-container">
+        <p class="eyebrow">Questions</p>
+        <h2 class="section-title" id="faq-title">Frequently asked</h2>
+        <div class="faq">
+          <details>
+            <summary>Is the site visit really free?</summary>
+            <p>Yes. We come to measure and show samples at no charge, and there's no obligation to go ahead.</p>
+          </details>
+          <details>
+            <summary>Can I get a price without a site visit?</summary>
+            <p>We can give you a rough estimate on WhatsApp from your home type and number of windows. A final quotation needs measurements, because every window and wall is slightly different.</p>
+          </details>
+          <details>
+            <summary>I haven't got my keys yet. Is it too early?</summary>
+            <p>Not at all. Many customers contact us months ahead so everything is ready on move-in day. Choose your expected move-in time in the form and we'll plan around it.</p>
+          </details>
+          <details>
+            <summary>Do you only do whole-house packages?</summary>
+            <p>No. You can order just curtains, just cabinets or just air-cond. The Whole House Package is for customers who want everything planned together.</p>
+          </details>
+          <details>
+            <summary>Do you work outside Putrajaya, Cyberjaya, Bangi and Puchong?</summary>
+            <p>Send us a request with "Other" as your location and tell us your area. We'll let you know if we can cover it.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="cta-band">
+      <div class="container cta-row">
+        <div>
+          <h2>Ready to plan your home?</h2>
+          <p>Get your quotation and book a free site visit in about a minute.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="#quote" class="btn btn-light">Get my quotation</a>
+          <a href="#" class="btn btn-outline-light" data-wa><span data-icon="whatsapp"></span>WhatsApp</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer">Sierra Home Studio · Putrajaya · Cyberjaya · Bangi · Puchong</footer>
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-brand">SIERRA HOME STUDIO</p>
+        <p>Curtains · Cabinets · Air-cond</p>
+        <p>Putrajaya · Cyberjaya · Bangi · Puchong</p>
+      </div>
+      <div>
+        <p><a href="#" data-wa>WhatsApp: <span data-phone></span></a></p>
+        <p><a href="#" data-email></a></p>
+        <p class="muted">© <span data-year></span> Sierra Home Studio</p>
+      </div>
+    </div>
+  </footer>
 
-  <script src="app.js"></script>
+  <a href="#" class="wa-float" data-wa aria-label="Chat with us on WhatsApp"><span data-icon="whatsapp"></span></a>
+
+  <script src="app.js?v=4"></script>
+  <script src="builder.js?v=1"></script>
 </body>
 </html>

@@ -61,6 +61,14 @@ const CONFIG = {
   airconNeeds: ['New installation', 'Servicing', 'Both'],
   airconNote: "Our full air-cond range with brands and prices is coming soon. Tell us what you need and we'll quote you directly.",
 
+  // Site-visit booking: time slots the customer can pick
+  visitSlots: ['Morning (9am – 12pm)', 'Afternoon (12pm – 4pm)', 'Evening (4pm – 7pm)'],
+  // Earliest visit: how many days from today (1 = tomorrow)
+  visitMinDaysAhead: 1,
+
+  // Greeting used by every "WhatsApp us" button on the site
+  whatsappGreeting: "Hi Sierra Home Studio, I'd like to ask about your curtains / cabinets / air-cond.",
+
   // FUTURE AIR-COND SHOP: add products here and they appear on the Air-cond
   // page as options the customer can pick. Leave empty [] to hide.
   // Example: { brand: 'Daikin', model: 'FTKF25', hp: '1.0 HP', price: 'RM1,899' },
@@ -92,6 +100,11 @@ const ICONS = {
     '<rect x="17" y="31" width="7" height="7"/><rect x="40" y="31" width="7" height="7"/><path d="M44 18.5V11h5v11.5"/>'
   ),
   check: SVG('<path d="M15 33l11 11 23-24" stroke-width="5"/>'),
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>'
 };
@@ -125,6 +138,11 @@ const Q = {
     label: 'Where is your home?', summary: 'Location',
     options: CONFIG.locations, other: 'Other'
   }),
+  visit: () => ({
+    id: 'visit', type: 'visit',
+    label: 'Book your free site visit', summary: 'Site visit',
+    help: "Pick a day that suits you. We'll WhatsApp you to confirm the exact time."
+  }),
   phone: () => ({
     id: 'phone', type: 'phone', required: true,
     label: 'Your phone number', summary: 'Phone',
@@ -143,7 +161,7 @@ const SERVICES = {
       Q.stepper('windows', 'Number of windows', 'Windows', 0),
       Q.stepper('slidingDoors', 'Number of sliding doors', 'Sliding doors', 0),
       Q.budget('How much budget have you allocated for the curtains?', CONFIG.budgets.curtain, true),
-      Q.moveIn(), Q.location(), Q.phone()
+      Q.moveIn(), Q.location(), Q.visit(), Q.phone()
     ]
   },
   cabinet: {
@@ -155,7 +173,7 @@ const SERVICES = {
         label: 'Which cabinets are you planning to build?', summary: 'Cabinets',
         help: 'Choose all that apply.', options: CONFIG.cabinetTypes },
       Q.budget('How much budget have you allocated for this project?', CONFIG.budgets.cabinet),
-      Q.moveIn(), Q.location(), Q.phone()
+      Q.moveIn(), Q.location(), Q.visit(), Q.phone()
     ]
   },
   aircond: {
@@ -171,7 +189,7 @@ const SERVICES = {
       Q.stepper('units', 'Number of units', 'Units', 1),
       { id: 'need', type: 'choice', required: true, cols: 3,
         label: 'What do you need?', summary: 'Need', options: CONFIG.airconNeeds },
-      Q.moveIn(), Q.location(), Q.phone()
+      Q.moveIn(), Q.location(), Q.visit(), Q.phone()
     ]
   },
   wholeHouse: {
@@ -183,7 +201,7 @@ const SERVICES = {
         label: 'How big is your house?', summary: 'House size', options: CONFIG.houseSizes },
       Q.stepper('rooms', 'Number of rooms', 'Rooms', 3),
       Q.budget('How much budget have you allocated for the whole house?', CONFIG.budgets.wholeHouse),
-      Q.moveIn(), Q.location(), Q.phone()
+      Q.moveIn(), Q.location(), Q.visit(), Q.phone()
     ]
   }
 };
@@ -222,6 +240,20 @@ function fillIcons(root = document) {
   root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
 }
 
+// Dates for the site-visit picker (local time, YYYY-MM-DD)
+function isoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function earliestVisit() {
+  const d = new Date();
+  d.setDate(d.getDate() + CONFIG.visitMinDaysAhead);
+  return isoDate(d);
+}
+function prettyDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 
 /* ---------- Rendering ---------- */
 function optionHtml(name, value, type) {
@@ -257,6 +289,19 @@ function fieldHtml(f) {
         <button type="button" data-step="1" aria-label="More">+</button>
       </div>
     </div>`;
+  }
+
+  if (f.type === 'visit') {
+    return `<fieldset class="field" data-field="visit">
+      <legend class="label">${esc(f.label)}${tag}</legend>${help}
+      <label class="sub-label" for="f-visit-date">Preferred date</label>
+      <input class="input" id="f-visit-date" name="visitDate" type="date" min="${earliestVisit()}" aria-describedby="err-visit">
+      <div class="sub">
+        <p class="sub-label">Preferred time</p>
+        <div class="opts cols-3">${CONFIG.visitSlots.map(v => optionHtml('visitTime', v, 'radio')).join('')}</div>
+      </div>
+      ${err}
+    </fieldset>`;
   }
 
   if (f.type === 'phone') {
@@ -302,11 +347,11 @@ function renderService(key) {
   const heading = name ? `Hi ${esc(name)}, let's plan your ${svc.noun}.` : `Let's plan your ${svc.noun}.`;
 
   const view = $('#view-service');
-  view.innerHTML = `<div class="wrap">
+  view.innerHTML = `<div>
     <button type="button" class="back" data-back>${ICONS.back}Back</button>
     <div class="svc-head">
       <span class="svc-icon">${ICONS[svc.icon]}</span>
-      <div><p class="eyebrow">${esc(svc.name)}</p><h1 class="title" tabindex="-1">${heading}</h1></div>
+      <div><p class="eyebrow">${esc(svc.name)}</p><h2 class="section-title title" tabindex="-1">${heading}</h2></div>
     </div>
     <p class="lead svc-intro">A few quick questions so we can prepare the right quotation for you.</p>
     ${svc.note ? `<p class="note">${esc(svc.note)}</p>` : ''}
@@ -314,7 +359,7 @@ function renderService(key) {
       ${svc.fields.map(fieldHtml).join('')}
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="submit-wrap">
-        <button type="submit" class="btn btn-primary">Submit</button>
+        <button type="submit" class="btn btn-primary">Get my quotation</button>
         <p class="form-msg" role="alert" hidden></p>
         <p class="privacy">Your details are only used to prepare your quotation.</p>
       </div>
@@ -419,6 +464,12 @@ function checkField(f, fd) {
       if (!isValidPhone(raw)) return 'Please enter a valid Malaysian phone number, e.g. 012-345 6789.';
       return '';
     }
+    case 'visit': {
+      const d = trim(fd.get('visitDate'));
+      if (d && d < earliestVisit()) return 'Please choose a date from tomorrow onwards.';
+      if (!d && fd.get('visitTime')) return 'Please choose a date for your preferred time.';
+      return '';
+    }
     default:
       return '';
   }
@@ -434,6 +485,12 @@ function answerOf(f, fd) {
     }
     case 'multi':
     case 'swatches': return fd.getAll(f.id).join(', ');
+    case 'visit': {
+      const d = trim(fd.get('visitDate'));
+      if (!d) return '';
+      const t = trim(fd.get('visitTime'));
+      return prettyDate(d) + (t ? `, ${t}` : '');
+    }
     default: return trim(fd.get(f.id));
   }
 }
@@ -480,7 +537,7 @@ async function submitLead(svc, form) {
   if (!fd.get('botcheck')) await sendEmail(svc, name, rows, trim(fd.get('phone')));
 
   // 4. Thank you + WhatsApp
-  showThanks(name, waUrl);
+  showThanks(name, waUrl, answerOf(Q.visit(), fd));
 }
 
 async function sendEmail(svc, name, rows, phone) {
@@ -517,10 +574,13 @@ async function sendEmail(svc, name, rows, phone) {
   }
 }
 
-function showThanks(name, waUrl) {
+function showThanks(name, waUrl, visit) {
   $('#thanks-title').textContent = name
     ? `Thank you for your interest, ${name}.`
     : 'Thank you for your interest.';
+  $('#thanks-lead').textContent = visit
+    ? `We've noted your site-visit request for ${visit}. Our representative will WhatsApp you shortly to confirm.`
+    : 'Our representative will contact you shortly.';
   const btn = $('#wa-btn');
   btn.href = waUrl;
   btn.onclick = () => clearTimeout(redirectTimer);
@@ -532,38 +592,62 @@ function showThanks(name, waUrl) {
 }
 
 
-/* ---------- Pages ---------- */
-let cameFromWelcome = false;
-
-function showView(id) {
+/* ---------- Quote section views ---------- */
+function showView(id, focus = true) {
   ['welcome', 'service', 'thanks'].forEach(v => { $('#view-' + v).hidden = v !== id; });
-  window.scrollTo(0, 0);
-  const h = $('#view-' + id + ' .title');
-  if (h && document.readyState === 'complete') h.focus({ preventScroll: true });
+  $('#quote').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const h = $('#view-' + id + ' .section-title');
+  if (h && focus) h.focus({ preventScroll: true });
 }
 
-function route() {
+function openService(key) {
+  if (!SERVICES[key]) return;
   clearTimeout(redirectTimer);
-  const key = ROUTES[location.hash.replace(/^#\/?/, '')];
-  if (key) {
-    renderService(key);
-    showView('service');
-  } else {
-    showView('welcome');
+  renderService(key);
+  showView('service');
+}
+
+function backToWelcome() {
+  clearTimeout(redirectTimer);
+  showView('welcome');
+}
+
+document.addEventListener('click', (e) => {
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { e.preventDefault(); openService(pick.dataset.pick); return; }
+  if (e.target.closest('[data-back]') || e.target.closest('[data-restart]')) backToWelcome();
+});
+
+// Old landing-page links (e.g. ads pointing to …/#/curtain) still open the right form
+const ROUTE_KEY = ROUTES[location.hash.replace(/^#\/?/, '')];
+
+
+/* ---------- Site-wide bits ---------- */
+function wireSite() {
+  const waGeneral = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(CONFIG.whatsappGreeting)}`;
+  document.querySelectorAll('[data-wa]').forEach(a => { a.href = waGeneral; a.target = '_blank'; a.rel = 'noopener'; });
+  const n = CONFIG.whatsappNumber;
+  const pretty = n.startsWith('60') ? `+60 ${n.slice(2, 4)}-${n.slice(4, 7)} ${n.slice(7)}` : '+' + n;
+  document.querySelectorAll('[data-phone]').forEach(el => { el.textContent = pretty; });
+  document.querySelectorAll('[data-email]').forEach(a => { a.textContent = CONFIG.leadEmail; a.href = 'mailto:' + CONFIG.leadEmail; });
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+  // Hero curtains: start drawn, then open
+  const art = $('.hero-art');
+  if (art && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    art.classList.add('closed');
+    void art.offsetWidth; // apply the closed state before animating open
+    setTimeout(() => art.classList.remove('closed'), 300);
   }
 }
 
-window.addEventListener('hashchange', (e) => {
-  const fromWelcome = !ROUTES[(e.oldURL.split('#')[1] || '').replace(/^\/?/, '')];
-  cameFromWelcome = fromWelcome;
-  route();
-});
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('[data-back]')) return;
-  if (cameFromWelcome) history.back();
-  else location.hash = '#/';
-});
-
 fillIcons();
-route();
+wireSite();
+if (ROUTE_KEY) {
+  renderService(ROUTE_KEY);
+  ['welcome', 'thanks'].forEach(v => { $('#view-' + v).hidden = true; });
+  $('#view-service').hidden = false;
+  const jump = () => window.scrollTo({ top: $('#quote').getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' });
+  if (document.readyState === 'complete') jump();
+  else window.addEventListener('load', () => setTimeout(jump, 50));
+}
