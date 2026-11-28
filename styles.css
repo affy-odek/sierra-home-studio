@@ -346,8 +346,10 @@ fieldset.field > legend + * { clear: both; }
 /* =========================================================
    Curtain builder
    ========================================================= */
-:root { --b-wall: #efe9df; --b-floor: #c9b49a; }
-@media (prefers-color-scheme: dark) { :root { --b-wall: #2b3236; --b-floor: #4a3d31; } }
+:root { --b-wall-top: #f3eee6; --b-wall: #e6ddcf; --b-floor-top: #c7a983; --b-floor: #a8865f; --b-skirting: #fbf9f5; }
+@media (prefers-color-scheme: dark) { :root { --b-wall-top: #343c41; --b-wall: #2a3135; --b-floor-top: #5a4632; --b-floor: #45351f; --b-skirting: #3d464c; } }
+.b-hint { color: var(--muted); font-size: 14px; margin-top: 12px; padding: 10px 12px; background: var(--bg-alt); border-radius: 10px; }
+.b-hint:empty { display: none; }
 
 .builder { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; margin-top: 32px; align-items: start; }
 .b-preview { position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); display: grid; gap: 14px; }

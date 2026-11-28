@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -145,24 +145,33 @@
               <div class="opts cols-3" id="b-room"></div>
             </fieldset>
             <fieldset class="field">
+              <legend class="label">Window or sliding door?</legend>
+              <div class="opts cols-2" id="b-opening"></div>
+            </fieldset>
+            <fieldset class="field">
               <legend class="label">Style</legend>
               <div class="opts cols-2" id="b-style"></div>
+              <p class="b-hint" id="b-style-hint"></p>
             </fieldset>
-            <fieldset class="field" id="b-layer-field">
+            <fieldset class="field">
               <legend class="label">Layer</legend>
-              <p class="help">Day curtains are sheer and let light in. Night curtains block light for privacy and sleep.</p>
-              <div class="opts cols-3" id="b-layer"></div>
+              <div class="opts cols-2" id="b-layer-type"></div>
+              <div class="sub">
+                <p class="sub-label" id="b-layer-label"></p>
+                <div class="opts cols-3" id="b-layer"></div>
+              </div>
+              <p class="b-hint" id="b-layer-hint"></p>
             </fieldset>
             <fieldset class="field">
               <legend class="label">Colour</legend>
               <div class="opts swatches" id="b-colour"></div>
             </fieldset>
             <fieldset class="field">
-              <legend class="label">Window size</legend>
+              <legend class="label" id="b-size-label">Window size</legend>
               <p class="help">Rough is fine. We measure exactly at the free site visit.</p>
               <div class="b-size">
                 <label><span class="sub-label">Width (cm)</span><input class="input" type="number" id="b-w" min="40" max="800" value="180" inputmode="numeric"></label>
-                <label><span class="sub-label">Height (cm)</span><input class="input" type="number" id="b-h" min="40" max="400" value="240" inputmode="numeric"></label>
+                <label><span class="sub-label">Height (cm)</span><input class="input" type="number" id="b-h" min="40" max="400" value="150" inputmode="numeric"></label>
               </div>
               <p class="muted" id="b-size-ft"></p>
               <div class="field-stepper b-qty">
@@ -174,14 +183,14 @@
                 </div>
               </div>
             </fieldset>
-            <button type="button" class="btn btn-ghost b-add" id="b-add">+ Add this window to my list</button>
+            <button type="button" class="btn btn-ghost b-add" id="b-add">+ Add this to my list</button>
           </form>
         </div>
 
         <div class="b-list-wrap">
-          <h3 class="b-list-title">My windows <span id="b-count"></span></h3>
+          <h3 class="b-list-title">My windows &amp; doors <span id="b-count"></span></h3>
           <ol class="b-list" id="b-list"></ol>
-          <p class="muted" id="b-empty">No windows added yet. Your current design is sent if the list is empty.</p>
+          <p class="muted" id="b-empty">Nothing added yet. Your current design is sent if the list is empty.</p>
           <div class="b-total" id="b-total"></div>
 
           <form class="b-send" id="b-send" novalidate>
@@ -349,6 +358,6 @@
   <a href="#" class="wa-float" data-wa aria-label="Chat with us on WhatsApp"><span data-icon="whatsapp"></span></a>
 
   <script src="app.js?v=4"></script>
-  <script src="builder.js?v=1"></script>
+  <script src="builder.js?v=2"></script>
 </body>
 </html>

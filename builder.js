@@ -14,27 +14,40 @@ const BUILDER = {
 
   rooms: ['Living room', 'Master bedroom', 'Bedroom', 'Dining', 'Kitchen', 'Other'],
 
-  // kind 'curtain': priced per metre of window width
-  // kind 'blind':   priced per square foot (minimum size applies)
+  // Window or sliding door, with the starting size shown to the customer
+  openings: [
+    { id: 'window', name: 'Window',       defaultW: 180, defaultH: 150 },
+    { id: 'door',   name: 'Sliding door', defaultW: 240, defaultH: 230 }
+  ],
+
+  // Price per metre of width (SAMPLE NUMBERS)
   styles: [
-    { id: 'eyelet', name: 'Eyelet',       kind: 'curtain', ratePerMetre: 120 },
-    { id: 'ripple', name: 'Ripple fold',  kind: 'curtain', ratePerMetre: 160 },
-    { id: 'pinch',  name: 'Pinch pleat',  kind: 'curtain', ratePerMetre: 150 },
-    { id: 'roller', name: 'Roller blind', kind: 'blind',   ratePerSqft: 9 },
-    { id: 'zebra',  name: 'Zebra blind',  kind: 'blind',   ratePerSqft: 12 }
+    { id: 'eyelet',    name: 'Eyelet',          ratePerMetre: 110,
+      hint: 'Metal rings slide along a pole. Soft, deep folds with a clean, modern look. Easy to open and close.' },
+    { id: 'singapore', name: 'Singapore Pleat', ratePerMetre: 130,
+      hint: 'Double pinch pleat: two folds stitched together at the top. Neat and tailored, and easy to take down for washing.' },
+    { id: 'french',    name: 'French Pleat',    ratePerMetre: 150,
+      hint: 'Triple pinch pleat: three folds fanned at the top. Full, formal and elegant. Uses the most fabric.' },
+    { id: 'sfold',     name: 'S-Fold',          ratePerMetre: 160,
+      hint: 'Even, continuous S-shaped waves on a special track. Very modern and stacks neatly when open.' }
   ],
 
-  // Curtain layers: price multiplier on the style's rate per metre
-  layers: [
-    { id: 'night', name: 'Night (blackout)', multiplier: 1.0 },
-    { id: 'day',   name: 'Day (sheer)',      multiplier: 0.7 },
-    { id: 'both',  name: 'Day + Night',      multiplier: 1.7 }
+  // Single or dual layer. multiplier = price multiplier on the style's rate.
+  layerTypes: [
+    { id: 'single', name: 'Single layer', options: [
+      { id: 'standard', name: 'Standard',   multiplier: 1.0, hint: 'Normal curtain fabric. Gives privacy and softens the light.' },
+      { id: 'blackout', name: 'Blackout',   multiplier: 1.2, hint: 'Blocks most light and heat. Best for bedrooms.' },
+      { id: 'sheer',    name: 'Sheer only', multiplier: 0.7, hint: 'Light, see-through fabric. Daylight with some privacy.' }
+    ] },
+    { id: 'dual', name: 'Dual layer', options: [
+      { id: 'standard-sheer', name: 'Standard + Sheer', multiplier: 1.7, hint: 'Sheer for the day, standard curtain in front for the night.' },
+      { id: 'blackout-sheer', name: 'Blackout + Sheer', multiplier: 1.9, hint: 'Sheer for the day, blackout in front for full darkness at night.' }
+    ] }
   ],
 
-  trackPerMetre: 35,          // curtain track, per metre of width
+  trackPerMetre: 35,          // curtain track or pole, per metre of width
   tallDropCm: 260,            // curtains taller than this cost more…
   tallDropMultiplier: 1.25,   // …by this much
-  blindMinSqft: 10,           // smallest blind charged
 
   // The estimate is shown as a range: low = price × rangeLow, high = price × rangeHigh
   rangeLow: 0.9,
@@ -47,15 +60,19 @@ const BUILDER = {
   const root = document.getElementById('builder');
   if (!root) return;
 
+  const firstOpening = BUILDER.openings[0];
   const state = {
-    room: BUILDER.rooms[0], style: 'ripple', layer: 'both',
+    room: BUILDER.rooms[0], opening: firstOpening.id, style: 'singapore',
+    layerType: 'dual', layer: 'blackout-sheer',
     colour: (CONFIG.colours[2] || CONFIG.colours[0]).name,
-    w: 180, h: 240, qty: 1, open: 35
+    w: firstOpening.defaultW, h: firstOpening.defaultH, qty: 1, open: 35
   };
   const list = [];
   const el = (id) => document.getElementById(id);
+  const openingOf = (id) => BUILDER.openings.find(o => o.id === id);
   const styleOf = (id) => BUILDER.styles.find(s => s.id === id);
-  const layerOf = (id) => BUILDER.layers.find(l => l.id === id);
+  const layerTypeOf = (id) => BUILDER.layerTypes.find(t => t.id === id);
+  const layerOf = (typeId, id) => layerTypeOf(typeId).options.find(o => o.id === id);
   const colourOf = (name) => CONFIG.colours.find(c => c.name === name) || CONFIG.colours[0];
   const rm = (n) => 'RM' + Math.round(n).toLocaleString('en-MY');
 
@@ -67,9 +84,18 @@ const BUILDER = {
       return `<label class="opt"><input type="radio" name="${name}" value="${esc(id)}"${id === current ? ' checked' : ''}><span>${esc(label)}</span></label>`;
     }).join('');
   }
+  function renderLayerOptions() {
+    const t = layerTypeOf(state.layerType);
+    if (!t.options.some(o => o.id === state.layer)) state.layer = t.options[0].id;
+    el('b-layer-label').textContent = t.id === 'dual' ? 'Which combination?' : 'Which fabric?';
+    el('b-layer').className = 'opts ' + (t.options.length === 3 ? 'cols-3' : 'cols-2');
+    radios('b-layer', 'bLayer', t.options, state.layer);
+  }
   radios('b-room', 'bRoom', BUILDER.rooms, state.room);
+  radios('b-opening', 'bOpening', BUILDER.openings, state.opening);
   radios('b-style', 'bStyle', BUILDER.styles, state.style);
-  radios('b-layer', 'bLayer', BUILDER.layers, state.layer);
+  radios('b-layer-type', 'bLayerType', BUILDER.layerTypes, state.layerType);
+  renderLayerOptions();
   el('b-colour').innerHTML = CONFIG.colours.map(c => {
     const chk = isDarkColour(c.hex) ? '#ffffff' : '#222222';
     return `<label class="opt swatch"><input type="radio" name="bColour" value="${esc(c.name)}"${c.name === state.colour ? ' checked' : ''}>` +
@@ -77,130 +103,221 @@ const BUILDER = {
   }).join('');
   el('b-loc').innerHTML = '<option value="">Choose your area</option>' +
     CONFIG.locations.map(l => `<option>${esc(l)}</option>`).join('');
+  el('b-w').value = state.w;
+  el('b-h').value = state.h;
 
   /* ---------- Pricing ---------- */
   function priceOf(d) {
-    const s = styleOf(d.style);
-    let p;
-    if (s.kind === 'blind') {
-      const sqft = Math.max(BUILDER.blindMinSqft, (d.w * d.h) / 929.03);
-      p = sqft * s.ratePerSqft;
-    } else {
-      const m = d.w / 100;
-      p = m * s.ratePerMetre * layerOf(d.layer).multiplier;
-      if (d.h > BUILDER.tallDropCm) p *= BUILDER.tallDropMultiplier;
-      p += m * BUILDER.trackPerMetre;
-    }
+    const m = d.w / 100;
+    let p = m * styleOf(d.style).ratePerMetre * layerOf(d.layerType, d.layer).multiplier;
+    if (d.h > BUILDER.tallDropCm) p *= BUILDER.tallDropMultiplier;
+    p += m * BUILDER.trackPerMetre;
     return p * d.qty;
   }
   const range = (p) => [Math.round(p * BUILDER.rangeLow / 10) * 10, Math.round(p * BUILDER.rangeHigh / 10) * 10];
   const rangeText = (p) => { const [a, b] = range(p); return `${rm(a)} – ${rm(b)}`; };
 
+  function layerText(d) {
+    return `${layerTypeOf(d.layerType).name}: ${layerOf(d.layerType, d.layer).name}`;
+  }
   function describe(d) {
-    const s = styleOf(d.style);
-    const parts = [d.room, s.name];
-    if (s.kind === 'curtain') parts.push(layerOf(d.layer).name);
-    parts.push(d.colour, `${d.w} × ${d.h} cm`);
-    if (d.qty > 1) parts.push(`× ${d.qty} windows`);
+    const parts = [d.room, openingOf(d.opening).name, styleOf(d.style).name, layerText(d), d.colour, `${d.w} × ${d.h} cm`];
+    if (d.qty > 1) parts.push(`× ${d.qty}`);
     return parts.join(' · ');
   }
 
-  /* ---------- Preview drawing ---------- */
-  function shade(hex, amt) {
-    const n = parseInt(hex.slice(1), 16);
-    const f = (c) => Math.max(0, Math.min(255, Math.round(c * (1 - amt))));
-    return '#' + [f(n >> 16 & 255), f(n >> 8 & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
-  }
+  /* ---------- Colour helpers ---------- */
+  function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function toHex(a) { return '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+  const darken = (hex, t) => toHex(rgb(hex).map(c => c * (1 - t)));
+  const lighten = (hex, t) => toHex(rgb(hex).map(c => c + (255 - c) * t));
 
+  /* ---------- Realistic preview ---------- */
   let gid = 0;
-  function foldPanel(x, w, top, bottom, hex, opts) {
-    if (w < 1) return '';
-    const id = 'bf' + (++gid);
-    const fw = opts.foldW;
-    const dark = shade(hex, opts.sheer ? 0.08 : 0.2);
-    const amp = opts.wave;
-    // Wavy hem
-    let hem = '';
-    const n = Math.max(1, Math.round(w / fw));
+  const uid = (p) => p + (++gid);
+
+  // One curtain panel: folds, heading for the style, hem, shading
+  function panel(x, w, top, bottom, hex, kind, style, side) {
+    if (w < 2) return '';
+    const sheer = kind === 'sheer';
+    const blackout = kind === 'blackout';
+    const fw = sheer ? 9 : ({ eyelet: 19, singapore: 15, french: 17, sfold: 14 })[style];
+    const n = Math.max(2, Math.round(w / fw));
     const step = w / n;
+    const base = blackout ? darken(hex, 0.04) : hex;
+    const sh = darken(base, sheer ? 0.1 : (blackout ? 0.34 : 0.28));
+    const mid = darken(base, 0.08);
+    const hi = lighten(base, sheer ? 0.25 : 0.14);
+    const g = uid('fold'), v = uid('vs'), clip = uid('clip');
+
+    // Top edge (S-fold and eyelet ripple a little), hem waves
+    const amp = style === 'sfold' && !sheer ? 4.5 : sheer ? 1.5 : 2.6;
+    let topEdge = `M ${x} ${top}`;
+    if ((style === 'sfold' || style === 'eyelet') && !sheer) {
+      for (let i = 0; i < n; i++) {
+        const x0 = x + i * step;
+        topEdge += ` Q ${x0 + step / 2} ${top + (style === 'sfold' ? (i % 2 ? 3.5 : -1.5) : 2.5)} ${x0 + step} ${top}`;
+      }
+    } else topEdge += ` H ${x + w}`;
+    let hem = '';
     for (let i = n - 1; i >= 0; i--) {
       const x0 = x + i * step;
-      hem += ` Q ${x0 + step / 2} ${bottom + (i % 2 ? amp : -amp)} ${x0} ${bottom}`;
+      hem += ` Q ${x0 + step / 2} ${bottom + (i % 2 ? amp : -amp * 0.6)} ${x0} ${bottom}`;
     }
-    const path = `M ${x} ${top} H ${x + w} V ${bottom}${hem} Z`;
+    const d = `${topEdge} V ${bottom}${hem} Z`;
+
+    let out = `<defs>
+      <linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${x}" x2="${x + step}" y1="0" y2="0" spreadMethod="repeat">
+        <stop offset="0" stop-color="${sh}"/><stop offset=".22" stop-color="${mid}"/><stop offset=".5" stop-color="${hi}"/>
+        <stop offset=".78" stop-color="${mid}"/><stop offset="1" stop-color="${sh}"/>
+      </linearGradient>
+      <linearGradient id="${v}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".12" stop-color="#000" stop-opacity="0"/>
+        <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/>
+      </linearGradient>
+      <clipPath id="${clip}"><path d="${d}"/></clipPath>
+    </defs>`;
+
+    if (!sheer) out += `<path d="${d}" fill="#000" opacity=".16" filter="url(#b-soft)" transform="translate(${side === 'l' ? 3 : -3} 4)"/>`;
+    out += `<g opacity="${sheer ? 0.5 : (kind === 'standard' ? 0.97 : 1)}">
+      <path d="${d}" fill="url(#${g})"/>
+      <g clip-path="url(#${clip})">
+        <rect x="${x}" y="${top - 6}" width="${w}" height="${bottom - top + 12}" fill="url(#${sheer ? 'b-weave-sheer' : 'b-weave'})"/>
+        <rect x="${x}" y="${top - 6}" width="${w}" height="${bottom - top + 12}" fill="url(#${v})"/>
+        ${blackout ? `<rect x="${side === 'l' ? x + w - 2.5 : x}" y="${top}" width="2.5" height="${bottom - top}" fill="#f4f1ea" opacity=".75"/>` : ''}
+      </g>
+    </g>`;
+
+    // Headings
     let head = '';
-    if (opts.style === 'eyelet') {
-      for (let i = 0; i < n; i++) head += `<circle cx="${x + i * step + step / 2}" cy="${top + 7}" r="3.4" fill="none" stroke="#8b8f93" stroke-width="2"/>`;
-    } else if (opts.style === 'pinch') {
-      for (let i = 0; i < n; i++) head += `<rect x="${x + i * step + step / 2 - 2.5}" y="${top}" width="5" height="16" rx="2" fill="${shade(hex, 0.3)}"/>`;
+    const hd = darken(base, 0.42);
+    if (sheer) {
+      head = `<rect x="${x}" y="${top}" width="${w}" height="5" fill="${lighten(base, .3)}" opacity=".7"/>`;
+    } else if (style === 'eyelet') {
+      for (let i = 0; i < n; i++) {
+        const cx = x + i * step + step / 2;
+        head += `<ellipse cx="${cx}" cy="${top + 1}" rx="4.2" ry="3.2" fill="none" stroke="#b9bcbf" stroke-width="2.2"/>
+                 <ellipse cx="${cx}" cy="${top + 1}" rx="4.2" ry="3.2" fill="none" stroke="#6e7276" stroke-width=".6"/>`;
+      }
+    } else if (style === 'singapore') {
+      head = `<rect x="${x}" y="${top}" width="${w}" height="13" fill="${lighten(base, .06)}" opacity=".55"/>`;
+      for (let i = 0; i < n; i++) {
+        const cx = x + i * step + step / 2;
+        head += `<path d="M ${cx - 2.6} ${top} V ${top + 13} M ${cx + 2.6} ${top} V ${top + 13}" stroke="${hd}" stroke-width="2.2" stroke-linecap="round"/>
+                 <path d="M ${cx - 4} ${top + 13.5} H ${cx + 4}" stroke="${hd}" stroke-width="1.1"/>`;
+      }
+    } else if (style === 'french') {
+      head = `<rect x="${x}" y="${top}" width="${w}" height="15" fill="${lighten(base, .06)}" opacity=".55"/>`;
+      for (let i = 0; i < n; i++) {
+        const cx = x + i * step + step / 2;
+        head += `<path d="M ${cx - 3.4} ${top} L ${cx - 2.2} ${top + 15} M ${cx} ${top} V ${top + 15} M ${cx + 3.4} ${top} L ${cx + 2.2} ${top + 15}" stroke="${hd}" stroke-width="1.9" stroke-linecap="round"/>
+                 <path d="M ${cx - 3.6} ${top + 15.5} H ${cx + 3.6}" stroke="${hd}" stroke-width="1.2"/>
+                 <path d="M ${cx - 1.6} ${top + 16} L ${cx - 4.5} ${top + 30} M ${cx + 1.6} ${top + 16} L ${cx + 4.5} ${top + 30}" stroke="${sh}" stroke-width="1.4" opacity=".55"/>`;
+      }
+    } else if (style === 'sfold') {
+      for (let i = 0; i <= n; i += 2) {
+        const cx = x + i * step;
+        head += `<rect x="${cx - 1.6}" y="${top - 4}" width="3.2" height="5" rx="1" fill="#9a9ea2"/>`;
+      }
     }
-    return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x}" x2="${x + fw}" y1="0" y2="0" spreadMethod="repeat">
-        <stop offset="0" stop-color="${dark}"/><stop offset=".5" stop-color="${hex}"/><stop offset="1" stop-color="${dark}"/>
-      </linearGradient></defs>
-      <path d="${path}" fill="url(#${id})" ${opts.sheer ? 'opacity=".55"' : ''} stroke="${shade(hex, 0.25)}" stroke-width=".8" stroke-opacity=".5"/>${head}`;
+    return out + head;
   }
 
   function draw() {
     gid = 0;
-    const s = styleOf(state.style);
+    const W = 400, H = 320, FLOOR = 276;
     const hex = colourOf(state.colour).hex;
-    const W = 400, H = 320;
-    const sc = Math.min(260 / state.w, 220 / state.h);
-    const ww = state.w * sc, wh = state.h * sc;
-    const wx = (W - ww) / 2, wy = 52 + (220 - wh) / 2;
-    const open = state.open / 100; // 0 = open, 1 = closed
+    const isDoor = state.opening === 'door';
+    const style = state.style;
+    const layer = state.layer;
+    const closed = state.open / 100;
 
-    let out = `<rect x="0" y="0" width="${W}" height="${H}" fill="var(--b-wall)"/>
-      <rect x="0" y="${H - 28}" width="${W}" height="28" fill="var(--b-floor)"/>
-      <rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#b-sky)"/>
-      <defs><linearGradient id="b-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky-a)"/><stop offset="1" stop-color="var(--sky-b)"/></linearGradient></defs>
-      <path d="M${wx} ${wy + wh * .72} Q ${wx + ww * .35} ${wy + wh * .58} ${wx + ww * .6} ${wy + wh * .7} T ${wx + ww} ${wy + wh * .66} V ${wy + wh} H ${wx}Z" fill="var(--hill)"/>
-      <rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="none" stroke="var(--frame)" stroke-width="6"/>
-      <path d="M${wx + ww / 2} ${wy} V ${wy + wh}" stroke="var(--frame)" stroke-width="4"/>
-      <rect x="${wx - 8}" y="${wy + wh}" width="${ww + 16}" height="7" rx="2" fill="var(--frame)"/>`;
+    // Fit the opening into the scene
+    const sc = isDoor ? Math.min(250 / state.w, 205 / state.h) : Math.min(250 / state.w, 150 / state.h);
+    const ow = state.w * sc, oh = state.h * sc;
+    const ox = (W - ow) / 2;
+    const oy = isDoor ? FLOOR - oh : 62 + (150 - oh) / 2;
+    const ob = oy + oh;
 
-    const foldW = state.style === 'ripple' ? 16 : state.style === 'pinch' ? 13 : 18;
-    const wave = state.style === 'ripple' ? 5 : 2.5;
+    const railY = oy - 16;
+    const railL = ox - 30, railR = ox + ow + 30;
+    const top = railY + (style === 'eyelet' ? 0 : 3);
+    const bottom = isDoor ? FLOOR - 2 : Math.min(FLOOR - 4, ob + 30);
+    const half = (railR - railL) / 2;
+    const minPanel = Math.max(18, half * 0.2);
+    const panelW = minPanel + (half - minPanel) * closed;
 
-    if (s.kind === 'blind') {
-      const top = wy - 4, full = wh + 6;
-      const drop = Math.max(10, full * open);
-      out += `<rect x="${wx - 6}" y="${top - 8}" width="${ww + 12}" height="10" rx="4" fill="${shade(hex, 0.25)}"/>`;
-      if (state.style === 'zebra') {
-        const band = 12;
-        let stripes = '';
-        for (let y = 0; y < drop; y += band * 2) {
-          stripes += `<rect x="${wx - 4}" y="${top + y}" width="${ww + 8}" height="${Math.min(band, drop - y)}" fill="${hex}"/>`;
-          if (y + band < drop) stripes += `<rect x="${wx - 4}" y="${top + y + band}" width="${ww + 8}" height="${Math.min(band, drop - y - band)}" fill="${hex}" opacity=".35"/>`;
-        }
-        out += stripes;
-      } else {
-        out += `<rect x="${wx - 4}" y="${top}" width="${ww + 8}" height="${drop}" fill="${hex}" stroke="${shade(hex, 0.2)}" stroke-width=".8"/>`;
-      }
-      out += `<rect x="${wx - 5}" y="${top + drop - 3}" width="${ww + 10}" height="5" rx="2" fill="${shade(hex, 0.35)}"/>`;
-    } else {
-      const railY = wy - 22, railL = wx - 34, railR = wx + ww + 34;
-      const bottom = Math.min(H - 30, wy + wh + 26);
-      const top = railY + 3;
-      out += `<rect x="${railL}" y="${railY - 3}" width="${railR - railL}" height="6" rx="3" fill="var(--rail)"/>
-        <circle cx="${railL}" cy="${railY}" r="6" fill="var(--rail)"/><circle cx="${railR}" cy="${railY}" r="6" fill="var(--rail)"/>`;
-      const half = (railR - railL) / 2;
-      const minPanel = Math.max(22, half * 0.22);
-      const panelW = minPanel + (half - minPanel) * open;
-      const layer = state.layer;
-      // Sheer layer (day) sits behind and covers the window when chosen
-      if (layer === 'day' || layer === 'both') {
-        const sheerHex = layer === 'both' ? '#ffffff' : hex;
-        const sw = layer === 'day' ? panelW : half;
-        out += foldPanel(railL, sw, top, bottom, sheerHex, { foldW: 10, wave: 2, sheer: true, style: 'ripple' });
-        out += foldPanel(railR - sw, sw, top, bottom, sheerHex, { foldW: 10, wave: 2, sheer: true, style: 'ripple' });
-      }
-      if (layer === 'night' || layer === 'both') {
-        out += foldPanel(railL, panelW, top, bottom, hex, { foldW, wave, style: state.style });
-        out += foldPanel(railR - panelW, panelW, top, bottom, hex, { foldW, wave, style: state.style });
-      }
+    // How much daylight reaches the room
+    const front = { standard: 'standard', blackout: 'blackout', sheer: 'sheer', 'standard-sheer': 'standard', 'blackout-sheer': 'blackout' }[layer];
+    const hasSheerBehind = layer.endsWith('-sheer');
+    const blockFront = front === 'blackout' ? 1 : front === 'standard' ? 0.8 : 0.35;
+    let light = 1 - closed * blockFront;
+    if (hasSheerBehind) light *= 0.8;
+    light = Math.max(0.08, light);
+
+    let s = `<defs>
+      <linearGradient id="b-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--b-wall-top)"/><stop offset="1" stop-color="var(--b-wall)"/></linearGradient>
+      <radialGradient id="b-glow" cx="${(ox + ow / 2) / W}" cy="${(oy + oh / 2) / H}" r=".55">
+        <stop offset="0" stop-color="#fff6df" stop-opacity="${0.55 * light}"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="b-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--b-floor-top)"/><stop offset="1" stop-color="var(--b-floor)"/></linearGradient>
+      <linearGradient id="b-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky-a)"/><stop offset="1" stop-color="var(--sky-b)"/></linearGradient>
+      <radialGradient id="b-spill" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff3d6" stop-opacity="${0.5 * light}"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
+      <pattern id="b-weave" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="4" fill="#fff" opacity=".05"/><rect y="2" width="3" height=".6" fill="#000" opacity=".035"/></pattern>
+      <pattern id="b-weave-sheer" width="2" height="2" patternUnits="userSpaceOnUse"><rect width=".6" height="2" fill="#fff" opacity=".25"/></pattern>
+      <filter id="b-soft" x="-20%" y="-10%" width="140%" height="130%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      <filter id="b-blur1"><feGaussianBlur stdDeviation="1.2"/></filter>
+    </defs>`;
+
+    // Room
+    s += `<rect width="${W}" height="${FLOOR}" fill="url(#b-wall)"/>
+      <rect width="${W}" height="${FLOOR}" fill="url(#b-glow)"/>
+      <rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="url(#b-floor)"/>`;
+    for (let i = -6; i <= 6; i++) {
+      s += `<path d="M ${W / 2 + i * 22} ${FLOOR} L ${W / 2 + i * 60} ${H}" stroke="#000" stroke-opacity=".06" stroke-width="1"/>`;
     }
-    el('b-svg').innerHTML = out;
+    s += `<rect y="${FLOOR - 5}" width="${W}" height="6" fill="var(--b-skirting)"/>
+      <ellipse cx="${W / 2}" cy="${FLOOR + 2}" rx="${ow * 0.75}" ry="${(H - FLOOR) * 1.1}" fill="url(#b-spill)"/>`;
+
+    // Opening (outside view, frame, glass)
+    s += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="url(#b-sky)"/>
+      <circle cx="${ox + ow * 0.72}" cy="${oy + oh * 0.28}" r="${Math.min(ow, oh) * 0.12}" fill="#fff8e0" opacity=".8" filter="url(#b-blur1)"/>
+      <path d="M ${ox} ${oy + oh * 0.74} Q ${ox + ow * 0.3} ${oy + oh * 0.6} ${ox + ow * 0.55} ${oy + oh * 0.7} T ${ox + ow} ${oy + oh * 0.64} V ${ob} H ${ox} Z" fill="var(--hill)" opacity=".7"/>
+      <path d="M ${ox} ${oy + oh * 0.84} Q ${ox + ow * 0.4} ${oy + oh * 0.74} ${ox + ow * 0.7} ${oy + oh * 0.82} T ${ox + ow} ${oy + oh * 0.8} V ${ob} H ${ox} Z" fill="var(--hill)"/>
+      <path d="M ${ox + ow * 0.08} ${oy} L ${ox + ow * 0.32} ${oy} L ${ox + ow * 0.12} ${ob} L ${ox} ${ob} Z" fill="#fff" opacity=".12"/>`;
+    if (isDoor) {
+      s += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="var(--frame)" stroke-width="5"/>
+        <path d="M ${ox + ow / 2} ${oy} V ${ob}" stroke="var(--frame)" stroke-width="5"/>
+        <rect x="${ox + ow / 2 - 9}" y="${oy + oh * 0.48}" width="3" height="${Math.max(10, oh * 0.08)}" rx="1.5" fill="#8c9094"/>
+        <rect x="${ox - 4}" y="${ob - 3}" width="${ow + 8}" height="4" fill="#8c9094"/>`;
+    } else {
+      s += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="var(--frame)" stroke-width="6"/>
+        <path d="M ${ox + ow / 2} ${oy} V ${ob}" stroke="var(--frame)" stroke-width="4"/>
+        <rect x="${ox - 9}" y="${ob}" width="${ow + 18}" height="7" rx="2" fill="var(--frame)"/>
+        <rect x="${ox - 9}" y="${ob + 7}" width="${ow + 18}" height="3" fill="#000" opacity=".08"/>`;
+    }
+
+    // Pole (eyelet) or track (others)
+    if (style === 'eyelet') {
+      s += `<rect x="${railL - 4}" y="${railY - 3}" width="${railR - railL + 8}" height="6" rx="3" fill="var(--rail)"/>
+        <rect x="${railL - 4}" y="${railY - 2.4}" width="${railR - railL + 8}" height="1.6" rx=".8" fill="#fff" opacity=".25"/>
+        <circle cx="${railL - 8}" cy="${railY}" r="6" fill="var(--rail)"/><circle cx="${railR + 8}" cy="${railY}" r="6" fill="var(--rail)"/>
+        <circle cx="${railL - 9.5}" cy="${railY - 1.5}" r="2" fill="#fff" opacity=".25"/><circle cx="${railR + 6.5}" cy="${railY - 1.5}" r="2" fill="#fff" opacity=".25"/>`;
+    } else {
+      s += `<rect x="${railL - 2}" y="${railY - 4}" width="${railR - railL + 4}" height="5" rx="1.5" fill="#d7d9db" stroke="#9a9ea2" stroke-width=".8"/>`;
+    }
+
+    // Curtains: sheer behind (always drawn across), main curtain in front
+    if (hasSheerBehind) {
+      s += panel(railL + 2, half - 2, top, bottom, '#ffffff', 'sheer', style, 'l');
+      s += panel(railR - half, half - 2, top, bottom, '#ffffff', 'sheer', style, 'r');
+    }
+    s += panel(railL + 2, panelW - 2, top, bottom, hex, front, style, 'l');
+    s += panel(railR - panelW, panelW - 2, top, bottom, hex, front, style, 'r');
+
+    // Room dims a little as curtains close
+    s += `<rect width="${W}" height="${H}" fill="#0b1520" opacity="${(1 - light) * 0.22}" pointer-events="none"/>`;
+    el('b-svg').innerHTML = s;
   }
 
   /* ---------- Price box, list ---------- */
@@ -211,7 +328,7 @@ const BUILDER = {
         <span class="muted">Final price after free measurement.</span>`;
     } else {
       box.innerHTML = `<span class="b-price-label">Price</span><strong>Exact quotation after free measurement</strong>
-        <span class="muted">Add your windows and send the design. We'll come to measure for free.</span>`;
+        <span class="muted">Add your windows and doors, then send the design. We'll come to measure for free.</span>`;
     }
   }
 
@@ -228,15 +345,15 @@ const BUILDER = {
       ? `Estimated total: <strong>${rangeText(total)}</strong>` : '';
   }
 
-  function sizeNote() {
+  function update() {
+    const o = openingOf(state.opening).name;
+    el('b-size-label').textContent = `${o} size`;
+    el('b-qty-lbl').textContent = state.opening === 'door' ? 'Sliding doors of this size' : 'Windows of this size';
     const ft = (cm) => (cm / 30.48).toFixed(1);
     el('b-size-ft').textContent = `About ${ft(state.w)} ft wide × ${ft(state.h)} ft high`;
-  }
-
-  function update() {
-    const s = styleOf(state.style);
-    el('b-layer-field').hidden = s.kind !== 'curtain';
-    draw(); renderPrice(); sizeNote();
+    el('b-style-hint').textContent = styleOf(state.style).hint;
+    el('b-layer-hint').textContent = layerOf(state.layerType, state.layer).hint;
+    draw(); renderPrice();
   }
 
   /* ---------- Events ---------- */
@@ -249,11 +366,21 @@ const BUILDER = {
   el('b-form').addEventListener('change', (e) => {
     const t = e.target;
     if (t.name === 'bRoom') state.room = t.value;
+    if (t.name === 'bOpening') {
+      const prev = openingOf(state.opening), next = openingOf(t.value);
+      // Swap to typical sizes unless the customer already typed their own
+      if (state.w === prev.defaultW && state.h === prev.defaultH) {
+        state.w = next.defaultW; state.h = next.defaultH;
+        el('b-w').value = state.w; el('b-h').value = state.h;
+      }
+      state.opening = t.value;
+    }
     if (t.name === 'bStyle') state.style = t.value;
+    if (t.name === 'bLayerType') { state.layerType = t.value; renderLayerOptions(); }
     if (t.name === 'bLayer') state.layer = t.value;
     if (t.name === 'bColour') state.colour = t.value;
     if (t.id === 'b-w') { state.w = clampNum(t, 40, 800, 180); t.value = state.w; }
-    if (t.id === 'b-h') { state.h = clampNum(t, 40, 400, 240); t.value = state.h; }
+    if (t.id === 'b-h') { state.h = clampNum(t, 40, 400, 150); t.value = state.h; }
     if (t.id === 'b-qty') { state.qty = clampNum(t, 1, 20, 1); t.value = state.qty; }
     update();
   });
@@ -277,9 +404,9 @@ const BUILDER = {
     list.push({ ...state });
     renderList();
     const btn = el('b-add');
-    btn.textContent = '✓ Added. Change the options for your next window';
+    btn.textContent = '✓ Added. Change the options for your next window or door';
     clearTimeout(btn._t);
-    btn._t = setTimeout(() => { btn.textContent = '+ Add this window to my list'; }, 2500);
+    btn._t = setTimeout(() => { btn.textContent = '+ Add this to my list'; }, 2500);
   });
   el('b-list').addEventListener('click', (e) => {
     const r = e.target.closest('[data-remove]');
@@ -304,10 +431,10 @@ const BUILDER = {
     if (!loc) { err.textContent = 'Please choose your area.'; el('b-loc').focus(); return; }
     err.textContent = '';
 
-    const windows = list.length ? list : [{ ...state }];
+    const items = list.length ? list : [{ ...state }];
     const rows = [['Service', 'Curtain builder'], ['Name', name], ['Phone', phone], ['Location', loc]];
-    windows.forEach((d, i) => rows.push([`Window ${i + 1}`, describe(d)]));
-    if (BUILDER.showPrices) rows.push(['Estimated total', rangeText(windows.reduce((t, d) => t + priceOf(d), 0))]);
+    items.forEach((d, i) => rows.push([`Item ${i + 1}`, describe(d)]));
+    if (BUILDER.showPrices) rows.push(['Estimated total', rangeText(items.reduce((t, d) => t + priceOf(d), 0))]);
 
     const waText = `Hi ${CONFIG.businessName}, here is my curtain design. I'd like a free measurement and quotation.\n` +
       rows.filter(([, v]) => v).map(([k, v]) => `• ${k}: ${v}`).join('\n');
