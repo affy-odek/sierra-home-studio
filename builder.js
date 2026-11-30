@@ -95,7 +95,12 @@ const BUILDER = {
   const styleOf = (id) => BUILDER.styles.find(s => s.id === id);
   const layerTypeOf = (id) => BUILDER.layerTypes.find(t => t.id === id);
   const layerOf = (typeId, id) => layerTypeOf(typeId).options.find(o => o.id === id);
-  const colourOf = (name) => CONFIG.colours.find(c => c.name === name) || CONFIG.colours[0];
+  const colourOf = (name) => {
+    const preset = CONFIG.colours.find(c => c.name === name);
+    if (preset) return preset;
+    const hex = /#[0-9a-f]{6}/i.exec(name || ''); // custom colours carry their hex code
+    return hex ? { name, hex: hex[0] } : CONFIG.colours[0];
+  };
   const wallOf = (name) => BUILDER.walls.find(c => c.name === name) || BUILDER.walls[0];
   const floorOf = (name) => BUILDER.floors.find(c => c.name === name) || BUILDER.floors[0];
   const rm = (n) => 'RM' + Math.round(n).toLocaleString('en-MY');
@@ -128,6 +133,47 @@ const BUILDER = {
     }).join('');
   }
   swatches('b-colour', 'bColour', CONFIG.colours, state.colour);
+
+  /* ---------- Custom colour: last tile opens a 64-colour palette ---------- */
+  el('b-colour').insertAdjacentHTML('beforeend',
+    '<label class="opt swatch swatch-custom"><input type="radio" name="bColour" value="" id="b-custom">' +
+    '<span><i id="b-custom-dot"></i>Custom</span></label>');
+  document.body.insertAdjacentHTML('beforeend', `
+    <dialog class="palette" id="b-palette" aria-labelledby="b-palette-title">
+      <div class="palette-head">
+        <h3 id="b-palette-title">Choose a custom colour</h3>
+        <button type="button" class="palette-close" data-close aria-label="Close">×</button>
+      </div>
+      <p class="help">Tap a colour. We'll match it to the closest fabric at your site visit.</p>
+      <div class="palette-grid">${(CONFIG.customPalette || []).map(row => row.shades.map((hex, i) =>
+        `<button type="button" data-hex="${esc(hex)}" data-label="${esc(row.family)} ${i + 1}" style="--c:${esc(hex)}" aria-label="${esc(row.family)} ${i + 1}" title="${esc(row.family)} ${i + 1}"></button>`
+      ).join('')).join('')}</div>    </dialog>`);
+  const customRadio = el('b-custom'), customDot = el('b-custom-dot'), palette = el('b-palette');
+  function openPalette() {
+    palette.querySelectorAll('[data-hex]').forEach(b => b.classList.toggle('is-picked', b.dataset.hex === colourOf(state.colour).hex && customRadio.checked));
+    if (palette.showModal) palette.showModal(); else palette.setAttribute('open', '');
+  }
+  function closePalette() { if (palette.close) palette.close(); else palette.removeAttribute('open'); }
+  el('b-colour').addEventListener('click', (e) => {
+    if (!e.target.closest('.swatch-custom')) return;
+    e.preventDefault(); // only select "Custom" once a colour is picked
+    openPalette();
+  });
+  palette.addEventListener('click', (e) => {
+    if (e.target === palette || e.target.closest('[data-close]')) return closePalette();
+    const b = e.target.closest('[data-hex]');
+    if (!b) return;
+    const value = `Custom: ${b.dataset.label} (${b.dataset.hex})`;
+    customRadio.value = value;
+    customRadio.checked = true;
+    customDot.style.setProperty('--c', b.dataset.hex);
+    customDot.style.setProperty('--chk', isDarkColour(b.dataset.hex) ? '#ffffff' : '#222222');
+    customDot.classList.add('is-set');
+    state.colour = value;
+    closePalette();
+    update();
+  });
+
   swatches('b-wall', 'bWall', BUILDER.walls, state.wall);
   swatches('b-floor', 'bFloor', BUILDER.floors, state.floor);
   BUILDER.styles.forEach(st => { new Image().src = st.img; }); // preload style photos
@@ -458,7 +504,16 @@ const BUILDER = {
     if (t.name === 'bStyle') state.style = t.value;
     if (t.name === 'bLayerType') { state.layerType = t.value; renderLayerOptions(); }
     if (t.name === 'bLayer') state.layer = t.value;
-    if (t.name === 'bColour') state.colour = t.value;
+    if (t.name === 'bColour') {
+      if (t === customRadio && !t.value) {
+        // reached "Custom" by keyboard before picking: keep the old colour, open the palette
+        const prev = el('b-colour').querySelector(`input[value="${CSS.escape(state.colour)}"]`);
+        if (prev) prev.checked = true;
+        openPalette();
+        return;
+      }
+      state.colour = t.value;
+    }
     if (t.name === 'bWall') state.wall = t.value;
     if (t.name === 'bFloor') state.floor = t.value;
     if (t.name === 'bUnit') { state.unit = t.value; showSize(); }

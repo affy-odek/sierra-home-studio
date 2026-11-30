@@ -72,7 +72,20 @@ const CONFIG = {
   // FUTURE AIR-COND SHOP: add products here and they appear on the Air-cond
   // page as options the customer can pick. Leave empty [] to hide.
   // Example: { brand: 'Daikin', model: 'FTKF25', hp: '1.0 HP', price: 'RM1,899' },
-  airconProducts: []
+  airconProducts: [],
+
+  // CUSTOM COLOUR PALETTE (curtain builder): 8 colour families x 8 shades,
+  // light to dark. Change a family name or any hex code to match your fabric book.
+  customPalette: [
+    { family: 'Sand',  shades: ['#fbf8f1', '#f3ecdd', '#e8dcc4', '#d9c6a5', '#c4aa82', '#a88b62', '#866a47', '#5e4a33'] },
+    { family: 'Grey',  shades: ['#f4f4f2', '#e2e2df', '#cbcbc7', '#afafab', '#8f908c', '#6e6f6c', '#4d4e4c', '#2e2f2e'] },
+    { family: 'Sage',  shades: ['#eef1e6', '#dbe3cc', '#c2cfac', '#a3b58a', '#84996a', '#66794f', '#4b5a3a', '#323d28'] },
+    { family: 'Teal',  shades: ['#e6f0ef', '#c9dfdd', '#a5c8c5', '#7eaca8', '#58908c', '#3e7470', '#2c5755', '#1d3b3a'] },
+    { family: 'Blue',  shades: ['#e9eff6', '#cfdcec', '#aec3de', '#89a6cb', '#6587b5', '#4a6a96', '#344f73', '#22354f'] },
+    { family: 'Mauve', shades: ['#f1ebf2', '#e0d3e3', '#cab5ce', '#b096b6', '#94789b', '#77607e', '#5a4860', '#3d3042'] },
+    { family: 'Rose',  shades: ['#f8ebe8', '#f0d5cf', '#e5b9b0', '#d69a8e', '#c27b6d', '#a35f52', '#7e473d', '#57322b'] },
+    { family: 'Ochre', shades: ['#fbf4dc', '#f5e7b5', '#edd68a', '#e0c060', '#c9a33f', '#a8842d', '#826522', '#5a4618'] }
+  ]
 };
 /* ========================= END OF CONFIG ========================= */
 
